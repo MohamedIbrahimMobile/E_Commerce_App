@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-
 import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_styles.dart';
 
@@ -28,7 +27,7 @@ class CartItems extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
         borderRadius: BorderRadius.circular(16),
@@ -45,7 +44,7 @@ class CartItems extends StatelessWidget {
               child: Image(image: image, fit: BoxFit.cover),
             ),
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -67,13 +66,13 @@ class CartItems extends StatelessWidget {
                       IconButton(
                         visualDensity: VisualDensity.compact,
                         padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints.tightFor(
+                        constraints: BoxConstraints.tightFor(
                           width: 32,
                           height: 32,
                         ),
                         tooltip: 'Remove item',
                         onPressed: onRemove,
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.delete_outline,
                           color: AppColors.redColor,
                           size: 20,
@@ -82,7 +81,7 @@ class CartItems extends StatelessWidget {
                   ],
                 ),
                 if (variant != null) ...[
-                  const SizedBox(height: 4),
+                  SizedBox(height: 4),
                   Text(
                     variant!,
                     style: AppStyles.regular12Text.copyWith(
@@ -90,7 +89,7 @@ class CartItems extends StatelessWidget {
                     ),
                   ),
                 ],
-                const SizedBox(height: 8),
+                SizedBox(height: 8),
                 Text(
                   price,
                   style: AppStyles.regular14Text.copyWith(
@@ -98,7 +97,7 @@ class CartItems extends StatelessWidget {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                const SizedBox(height: 8),
+                SizedBox(height: 8),
                 Align(
                   alignment: AlignmentDirectional.centerEnd,
                   child: _QuantityControl(
@@ -178,7 +177,7 @@ class _QuantityButton extends StatelessWidget {
     return IconButton(
       visualDensity: VisualDensity.compact,
       padding: EdgeInsets.zero,
-      constraints: const BoxConstraints.tightFor(width: 32, height: 32),
+      constraints: BoxConstraints.tightFor(width: 32, height: 32),
       tooltip: tooltip,
       onPressed: onPressed,
       icon: Icon(icon, size: 16, color: AppColors.primaryColor),
