@@ -1,7 +1,10 @@
 import 'package:e_commerce_app/core/utils/app_colors.dart';
 import 'package:e_commerce_app/core/utils/app_styles.dart';
 import 'package:e_commerce_app/features/home/home_tab/domain/entities/home_product_entity.dart';
+import 'package:e_commerce_app/features/saved/ui/cubit/saved_cubit.dart';
+import 'package:e_commerce_app/features/saved/ui/cubit/saved_state.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 String _egp(double price) {
@@ -31,7 +34,7 @@ class PrimeProductCard extends StatelessWidget {
     return GestureDetector(
       onTap: () {},
       child: Container(
-        padding: EdgeInsets.all(10),
+        padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
           color: colorScheme.surfaceContainer,
           borderRadius: BorderRadius.circular(16.r),
@@ -72,8 +75,8 @@ class PrimeProductCard extends StatelessWidget {
                           child: Text(
                             '-${product.discountPercentage.toStringAsFixed(0)}%',
                             style: textTheme.titleLarge?.copyWith(
-                              color: colorScheme.onPrimary
-                            )
+                              color: colorScheme.onPrimary,
+                            ),
                           ),
                         ),
                       ),
@@ -81,18 +84,34 @@ class PrimeProductCard extends StatelessWidget {
                     Positioned(
                       right: 5.w,
                       top: 5.h,
-                      child: Container(
-                        width: 35.w,
-                        height: 35.h,
-                        decoration: BoxDecoration(
-                          color: colorScheme.surfaceContainerLowest,
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(
-                          Icons.favorite_border,
-                          size: 22.sp,
-                          color: colorScheme.onSurface,
-                        ),
+                      child: BlocBuilder<SavedCubit, SavedState>(
+                        builder: (context, state) {
+                          final savedCubit = context.watch<SavedCubit>();
+                          final isSaved = savedCubit.isSaved(product.id);
+
+                          return GestureDetector(
+                            onTap: () {
+                              if (isSaved) {
+                                savedCubit.removeFromWishlist(product.id);
+                              } else {
+                                savedCubit.addToWishlist(product.id);
+                              }
+                            },
+                            child: Container(
+                              width: 35.w,
+                              height: 35.h,
+                              decoration: BoxDecoration(
+                                color: colorScheme.surfaceContainerLowest,
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(
+                                isSaved ? Icons.favorite_rounded : Icons.favorite_border,
+                                size: 22.sp,
+                                color: isSaved ? Colors.red : colorScheme.onSurface,
+                              ),
+                            ),
+                          );
+                        },
                       ),
                     ),
                   ],
@@ -166,7 +185,7 @@ class PrimeProductCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(10),
                     ),
                   ),
-                  child: Icon(Icons.add),
+                  child: const Icon(Icons.add),
                 ),
               ],
             ),

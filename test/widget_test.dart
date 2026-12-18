@@ -1,13 +1,7 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:e_commerce_app/core/di/di.dart';
 import 'package:e_commerce_app/features/browse/ui/cubit/browse_cubit.dart';
 import 'package:e_commerce_app/features/home/home_tab/ui/cubit/home_cubit.dart';
+import 'package:e_commerce_app/features/saved/ui/cubit/saved_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -20,9 +14,15 @@ void main() {
 
     final browseCubit = getIt<BrowseCubit>();
     final homeCubit = getIt<HomeCubit>();
+    final savedCubit = getIt<SavedCubit>();
 
     await tester.pumpWidget(
-      MyApp(browseCubit: browseCubit, homeCubit: homeCubit, isLoggedIn: false),
+      MyApp(
+        browseCubit: browseCubit,
+        homeCubit: homeCubit,
+        savedCubit: savedCubit,
+        isLoggedIn: false,
+      ),
     );
     // Verify that our counter starts at 0.
     expect(find.text('0'), findsOneWidget);
