@@ -1,70 +1,55 @@
-import 'package:e_commerce_app/core/utils/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-class AppStyles {
-  static final TextStyle regular12Text = GoogleFonts.poppins(
-    fontSize: 12,
-    fontWeight: FontWeight.w400,
-    color: AppColors.primaryDark,
-  );
-  static final TextStyle regular11SalePrice = GoogleFonts.poppins(
-    fontSize: 11,
-    fontWeight: FontWeight.w400,
-    color: AppColors.primaryDark,
-  );
-  static final TextStyle regular14Text = GoogleFonts.poppins(
-    fontSize: 14,
-    fontWeight: FontWeight.w400,
-    color: AppColors.primaryDark,
-  );
-  static final TextStyle regular18White = GoogleFonts.poppins(
-    fontSize: 18,
-    fontWeight: FontWeight.w400,
-    color: AppColors.whiteColor,
-  );
-  static final TextStyle light14SearchHint = GoogleFonts.poppins(
-    fontSize: 14,
-    fontWeight: FontWeight.w300,
-    color: AppColors.searchHintColor,
-  );
-  static final TextStyle light16White = GoogleFonts.poppins(
-    fontSize: 16,
-    fontWeight: FontWeight.w300,
-    color: AppColors.whiteColor,
-  );
-  static final TextStyle light18HintText = GoogleFonts.poppins(
-    fontSize: 18,
-    fontWeight: FontWeight.w300,
-    color: AppColors.hintTextColor,
-  );
-  static final TextStyle semi16TextWhite = GoogleFonts.poppins(
-    fontSize: 16,
-    fontWeight: FontWeight.w600,
-    color: AppColors.whiteColor,
-  );
+/// PRIME typography powered by the google_fonts package.
+abstract final class AppStyles {
+  // Space Grotesk — display and headlines
+  static TextStyle get displayLarge =>
+      GoogleFonts.spaceGrotesk(fontSize: 16, fontWeight: FontWeight.bold);
 
-  static final TextStyle medium18White = GoogleFonts.poppins(
-    fontSize: 18,
-    fontWeight: FontWeight.w500,
-    color: AppColors.whiteColor,
-  );
+  static TextStyle get displayLargeMobile =>
+      GoogleFonts.spaceGrotesk(fontSize: 32, fontWeight: FontWeight.w700);
 
-  static final TextStyle medium18Header = GoogleFonts.poppins(
-    fontSize: 18,
-    fontWeight: FontWeight.w500,
-    color: AppColors.lightRedColor,
-  );
+  static TextStyle get headlineLarge =>
+      GoogleFonts.spaceGrotesk(fontSize: 34, fontWeight: FontWeight.w700);
 
-  static final TextStyle semi24White = GoogleFonts.poppins(
-    fontSize: 24,
-    fontWeight: FontWeight.w300,
-    color: AppColors.whiteColor,
-  );
+  static TextStyle get headlineLargeMobile =>
+      GoogleFonts.spaceGrotesk(fontSize: 24, fontWeight: FontWeight.w700);
 
-  static final TextStyle semi20Primary = GoogleFonts.poppins(
-    fontSize: 20,
-    fontWeight: FontWeight.w600,
-    color: AppColors.primaryColor,
-  );
+  static TextStyle get headlineMedium =>
+      GoogleFonts.spaceGrotesk(fontSize: 20, fontWeight: FontWeight.w700);
+
+  static TextStyle get headlineSmall =>
+      GoogleFonts.spaceGrotesk(fontSize: 14, fontWeight: FontWeight.bold);
+
+  // Plus Jakarta Sans — titles, body and labels
+  static TextStyle get titleMedium =>
+      GoogleFonts.plusJakartaSans(fontSize: 16, fontWeight: FontWeight.w700);
+
+  static TextStyle get titleSmall =>
+      GoogleFonts.plusJakartaSans(fontSize: 14, fontWeight: FontWeight.w600);
+
+  static TextStyle get bodyMedium =>
+      GoogleFonts.plusJakartaSans(fontSize: 14, fontWeight: FontWeight.w400);
+
+  static TextStyle get bodySmall =>
+      GoogleFonts.plusJakartaSans(fontSize: 12, fontWeight: FontWeight.w400);
+
+  static TextStyle get labelLarge =>
+      GoogleFonts.plusJakartaSans(fontSize: 14, fontWeight: FontWeight.w700);
+
+  static TextStyle get labelSmall =>
+      GoogleFonts.plusJakartaSans(fontSize: 12, fontWeight: FontWeight.bold);
+
+  // JetBrains Mono — prices and numeric values
+  static TextStyle get monoLarge =>
+      GoogleFonts.jetBrainsMono(fontSize: 20, fontWeight: FontWeight.bold);
+
+  static TextStyle get monoMedium =>
+      GoogleFonts.jetBrainsMono(fontSize: 14, fontWeight: FontWeight.w600);
+
+  static TextStyle get monoSmall =>
+      GoogleFonts.jetBrainsMono(fontSize: 12, fontWeight: FontWeight.bold);
+
+  static TextStyle get price => monoMedium;
 }

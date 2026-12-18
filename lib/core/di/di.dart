@@ -1,12 +1,212 @@
-import 'package:injectable/injectable.dart';
+import 'package:e_commerce_app/features/auth/data/data_sources/auth_remote_data_source.dart';
+import 'package:e_commerce_app/features/auth/data/repository/auth_repository_impl.dart';
+import 'package:e_commerce_app/features/auth/domain/repositories/auth_repository.dart';
+import 'package:e_commerce_app/features/auth/domain/use_case/forgot_password_use_case.dart';
+import 'package:e_commerce_app/features/auth/domain/use_case/reset_password_use_case.dart';
+import 'package:e_commerce_app/features/auth/domain/use_case/sign_in_use_case.dart';
+import 'package:e_commerce_app/features/auth/domain/use_case/sign_out_use_case.dart';
+import 'package:e_commerce_app/features/auth/domain/use_case/sign_up_use_case.dart';
+import 'package:e_commerce_app/features/auth/domain/use_case/verify_reset_code_use_case.dart';
+import 'package:e_commerce_app/features/auth/domain/use_case/verify_token_use_case.dart';
+import 'package:e_commerce_app/features/auth/ui/cubit/auth_cubit.dart';
+import 'package:e_commerce_app/features/catalog/data/data_sources/catalog_remote_data_source.dart';
+import 'package:e_commerce_app/features/catalog/data/repositories/catalog_repository_impl.dart';
+import 'package:e_commerce_app/features/catalog/domain/repositories/catalog_repository.dart';
+import 'package:e_commerce_app/features/catalog/domain/use_cases/get_catalog_products_use_case.dart';
+import 'package:e_commerce_app/features/catalog/ui/cubit/catalog_cubit.dart';
+import 'package:e_commerce_app/features/home/home_tab/data/data_sources/home_remote_data_source.dart';
+import 'package:e_commerce_app/features/home/home_tab/data/repositories/home_repository_impl.dart';
+import 'package:e_commerce_app/features/home/home_tab/domain/repositories/home_repository.dart';
+import 'package:e_commerce_app/features/home/home_tab/domain/use_cases/get_home_products_use_case.dart';
+import 'package:e_commerce_app/features/home/home_tab/ui/cubit/home_cubit.dart';
+import 'package:e_commerce_app/features/profile/data/data_source/profile_remote_data_source.dart';
+import 'package:e_commerce_app/features/profile/data/repositories/profile_repository_impl.dart';
+import 'package:e_commerce_app/features/profile/domain/repositories/profile_repository.dart';
+import 'package:e_commerce_app/features/profile/domain/use_cases/change_password_use_case.dart';
+import 'package:e_commerce_app/features/profile/domain/use_cases/get_profile_use_case.dart';
+import 'package:e_commerce_app/features/profile/domain/use_cases/update_profile_use_case.dart';
+import 'package:e_commerce_app/features/profile/ui/cubit/profile_cubit.dart';
+import 'package:e_commerce_app/features/search/data/data_sources/search_remote_data_source.dart';
+import 'package:e_commerce_app/features/search/data/repositories/search_repository_impl.dart';
+import 'package:e_commerce_app/features/search/domain/repositories/search_repository.dart';
+import 'package:e_commerce_app/features/search/domain/use_cases/search_products_use_case.dart';
+import 'package:e_commerce_app/features/search/ui/cubit/search_cubit.dart';
 import 'package:get_it/get_it.dart';
-import 'di.config.dart';
+
+import 'package:e_commerce_app/core/cache/shared_prefs_utils.dart';
+import 'package:e_commerce_app/core/network/api_service.dart';
+
+import 'package:e_commerce_app/features/browse/data/data_sources/browse_remote_data_source.dart';
+import 'package:e_commerce_app/features/browse/data/repositories/browse_repository_impl.dart';
+import 'package:e_commerce_app/features/browse/domain/repositories/browse_repository.dart';
+import 'package:e_commerce_app/features/browse/domain/use_cases/get_brands_use_case.dart';
+import 'package:e_commerce_app/features/browse/domain/use_cases/get_categories_use_case.dart';
+import 'package:e_commerce_app/features/browse/ui/cubit/browse_cubit.dart';
 
 final getIt = GetIt.instance;
 
-@InjectableInit(
-  initializerName: 'init', // default
-  preferRelativeImports: true, // default
-  asExtension: true, // default
-)
-void configureDependencies() => getIt.init();
+Future<void> configureDependencies() async {
+  // Core
+  getIt.registerLazySingleton<SharedPrefsUtils>(() => SharedPrefsUtils());
+
+  getIt.registerLazySingleton<ApiService>(
+    () => ApiService(getIt<SharedPrefsUtils>()),
+  );
+
+  // Auth
+  getIt.registerLazySingleton<AuthRemoteDataSource>(
+    () => AuthRemoteDataSource(getIt<ApiService>()),
+  );
+
+  getIt.registerLazySingleton<AuthRepository>(
+    () => AuthRepositoryImpl(
+      getIt<AuthRemoteDataSource>(),
+      getIt<SharedPrefsUtils>(),
+    ),
+  );
+
+  getIt.registerLazySingleton<SignUpUseCase>(
+    () => SignUpUseCase(getIt<AuthRepository>()),
+  );
+
+  getIt.registerLazySingleton<SignInUseCase>(
+    () => SignInUseCase(getIt<AuthRepository>()),
+  );
+
+  getIt.registerLazySingleton<ForgotPasswordUseCase>(
+    () => ForgotPasswordUseCase(getIt<AuthRepository>()),
+  );
+
+  getIt.registerLazySingleton<VerifyResetCodeUseCase>(
+    () => VerifyResetCodeUseCase(getIt<AuthRepository>()),
+  );
+
+  getIt.registerLazySingleton<ResetPasswordUseCase>(
+    () => ResetPasswordUseCase(getIt<AuthRepository>()),
+  );
+
+  getIt.registerLazySingleton<VerifyTokenUseCase>(
+    () => VerifyTokenUseCase(getIt<AuthRepository>()),
+  );
+
+  getIt.registerLazySingleton<SignOutUseCase>(
+    () => SignOutUseCase(getIt<AuthRepository>()),
+  );
+
+  getIt.registerFactory<AuthCubit>(
+    () => AuthCubit(
+      signUpUseCase: getIt(),
+      signInUseCase: getIt(),
+      forgotPasswordUseCase: getIt(),
+      verifyResetCodeUseCase: getIt(),
+      resetPasswordUseCase: getIt(),
+      verifyTokenUseCase: getIt(),
+      signOutUseCase: getIt(),
+    ),
+  );
+
+  // Profile
+
+  getIt.registerLazySingleton<ProfileRemoteDataSource>(
+    () => ProfileRemoteDataSource(getIt<ApiService>()),
+  );
+
+  getIt.registerLazySingleton<ProfileRepository>(
+    () => ProfileRepositoryImpl(
+      getIt<ProfileRemoteDataSource>(),
+      getIt<SharedPrefsUtils>(),
+    ),
+  );
+
+  getIt.registerLazySingleton<GetProfileUseCase>(
+    () => GetProfileUseCase(getIt<ProfileRepository>()),
+  );
+
+  getIt.registerLazySingleton<UpdateProfileUseCase>(
+    () => UpdateProfileUseCase(getIt<ProfileRepository>()),
+  );
+
+  getIt.registerLazySingleton<ChangePasswordUseCase>(
+    () => ChangePasswordUseCase(getIt<ProfileRepository>()),
+  );
+
+  getIt.registerFactory<ProfileCubit>(
+    () => ProfileCubit(
+      getProfileUseCase: getIt<GetProfileUseCase>(),
+      updateProfileUseCase: getIt<UpdateProfileUseCase>(),
+      changePasswordUseCase: getIt<ChangePasswordUseCase>(),
+    ),
+  );
+
+  // Browse
+  getIt.registerLazySingleton<BrowseRemoteDataSource>(
+    () => BrowseRemoteDataSource(getIt<ApiService>()),
+  );
+
+  getIt.registerLazySingleton<BrowseRepository>(
+    () => BrowseRepositoryImpl(getIt<BrowseRemoteDataSource>()),
+  );
+
+  getIt.registerLazySingleton<GetCategoriesUseCase>(
+    () => GetCategoriesUseCase(getIt<BrowseRepository>()),
+  );
+
+  getIt.registerLazySingleton<GetBrandsUseCase>(
+    () => GetBrandsUseCase(getIt<BrowseRepository>()),
+  );
+
+  getIt.registerLazySingleton<BrowseCubit>(
+    () => BrowseCubit(getIt<GetCategoriesUseCase>(), getIt<GetBrandsUseCase>()),
+  );
+
+  // Home
+  getIt.registerLazySingleton<HomeRemoteDataSource>(
+    () => HomeRemoteDataSource(getIt<ApiService>()),
+  );
+
+  getIt.registerLazySingleton<HomeRepository>(
+    () => HomeRepositoryImpl(getIt<HomeRemoteDataSource>()),
+  );
+
+  getIt.registerLazySingleton<GetHomeProductsUseCase>(
+    () => GetHomeProductsUseCase(getIt<HomeRepository>()),
+  );
+
+  getIt.registerLazySingleton<HomeCubit>(
+    () => HomeCubit(getIt<GetHomeProductsUseCase>()),
+  );
+
+  // Catalog
+  getIt.registerLazySingleton<CatalogRemoteDataSource>(
+    () => CatalogRemoteDataSource(getIt<ApiService>()),
+  );
+
+  getIt.registerLazySingleton<CatalogRepository>(
+    () => CatalogRepositoryImpl(getIt<CatalogRemoteDataSource>()),
+  );
+
+  getIt.registerLazySingleton<GetCatalogProductsUseCase>(
+    () => GetCatalogProductsUseCase(getIt<CatalogRepository>()),
+  );
+
+  getIt.registerFactory<CatalogCubit>(
+    () => CatalogCubit(getIt<GetCatalogProductsUseCase>()),
+  );
+
+  // Search
+  getIt.registerLazySingleton<SearchRemoteDataSource>(
+    () => SearchRemoteDataSource(getIt<ApiService>()),
+  );
+
+  getIt.registerLazySingleton<SearchRepository>(
+    () => SearchRepositoryImpl(getIt<SearchRemoteDataSource>()),
+  );
+
+  getIt.registerLazySingleton<SearchProductsUseCase>(
+    () => SearchProductsUseCase(getIt<SearchRepository>()),
+  );
+
+  getIt.registerFactory<SearchCubit>(
+    () => SearchCubit(getIt<SearchProductsUseCase>()),
+  );
+}
