@@ -22,4 +22,7 @@ class ApiEndpoints {
   // Browse
   static const String categories = 'categories';
   static const String brands = 'brands';
+
+  // Wishlist / Saved
+  static const String wishlist = 'wishlist';
 }

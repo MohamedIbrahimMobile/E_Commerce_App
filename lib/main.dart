@@ -12,6 +12,7 @@ import 'package:e_commerce_app/features/home/home_tab/ui/cubit/home_cubit.dart';
 import 'package:e_commerce_app/features/cart/cart_screen.dart';
 import 'package:e_commerce_app/features/home/home_screen.dart';
 import 'package:e_commerce_app/features/profile/ui/cubit/profile_cubit.dart';
+import 'package:e_commerce_app/features/saved/ui/cubit/saved_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -32,12 +33,18 @@ void main() async {
 
   final browseCubit = getIt<BrowseCubit>()..getBrowseData();
   final homeCubit = getIt<HomeCubit>()..getHomeProducts();
+  final savedCubit = getIt<SavedCubit>();
+
+  if (isLoggedIn) {
+    savedCubit.getWishlist();
+  }
 
   runApp(
     MyApp(
       isLoggedIn: isLoggedIn,
       browseCubit: browseCubit,
       homeCubit: homeCubit,
+      savedCubit: savedCubit,
     ),
   );
 }
@@ -46,12 +53,14 @@ class MyApp extends StatelessWidget {
   final bool isLoggedIn;
   final BrowseCubit browseCubit;
   final HomeCubit homeCubit;
+  final SavedCubit savedCubit;
 
   const MyApp({
     super.key,
     required this.isLoggedIn,
     required this.browseCubit,
     required this.homeCubit,
+    required this.savedCubit,
   });
 
   @override
@@ -63,6 +72,7 @@ class MyApp extends StatelessWidget {
         BlocProvider(create: (_) => getIt<ProfileCubit>()),
         BlocProvider.value(value: browseCubit),
         BlocProvider.value(value: homeCubit),
+        BlocProvider.value(value: savedCubit),
       ],
       child: BlocBuilder<ThemeCubit, ThemeState>(
         builder: (context, state) {
