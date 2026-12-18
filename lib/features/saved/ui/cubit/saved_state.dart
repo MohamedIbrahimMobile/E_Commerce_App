@@ -18,6 +18,13 @@ class SavedSuccessState extends SavedState {
   const SavedSuccessState(this.items);
 }
 
+class SavedActionSuccessState extends SavedState {
+  final String message;
+  final List<SavedProductEntity> items;
+
+  const SavedActionSuccessState(this.message, this.items);
+}
+
 class SavedErrorState extends SavedState {
   final String message;
 

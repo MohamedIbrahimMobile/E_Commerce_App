@@ -1,3 +1,5 @@
+import 'package:e_commerce_app/core/utils/dialog_utils.dart';
+import 'package:e_commerce_app/core/utils/flutter_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -26,6 +28,20 @@ class _SavedTabState extends State<SavedTab> {
     });
   }
 
+  void _confirmRemoveItem(BuildContext context, SavedProductEntity item) {
+    DialogUtils.showMessage(
+      context: context,
+      title: 'Remove Saved Item',
+      message: 'Are you sure you want to remove "${item.title}" from your saved list?',
+      posActionName: 'Remove',
+      isDestructive: true,
+      posAction: () {
+        context.read<SavedCubit>().removeFromWishlist(item.id);
+      },
+      negActionName: 'Cancel',
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -34,13 +50,34 @@ class _SavedTabState extends State<SavedTab> {
         children: [
           _filterBar(),
           Expanded(
-            child: BlocBuilder<SavedCubit, SavedState>(
+            child: BlocConsumer<SavedCubit, SavedState>(
+              listener: (context, state) {
+                if (state is SavedActionSuccessState) {
+                  ToastMessage.toastMsg(
+                    state.message,
+                    _colors.primary,
+                    _colors.onPrimary,
+                  );
+                } else if (state is SavedErrorState) {
+                  ToastMessage.toastMsg(
+                    state.message,
+                    _colors.error,
+                    _colors.onError,
+                  );
+                  DialogUtils.showMessage(
+                    context: context,
+                    title: 'Error',
+                    message: state.message,
+                    posActionName: 'OK',
+                  );
+                }
+              },
               builder: (context, state) {
                 if (state is SavedLoadingState) {
                   return const Center(child: CircularProgressIndicator());
                 }
 
-                if (state is SavedErrorState) {
+                if (state is SavedErrorState && context.read<SavedCubit>().savedItems.isEmpty) {
                   return _errorWidget(state.message);
                 }
 
@@ -67,8 +104,16 @@ class _SavedTabState extends State<SavedTab> {
                       final item = filteredItems[index];
                       return SavedProductCard(
                         product: item,
-                        onRemove: () => cubit.removeFromWishlist(item.id),
-                        onToggleBag: () => cubit.toggleInBag(item.id),
+                        onRemove: () => _confirmRemoveItem(context, item),
+                        onToggleBag: () {
+                          cubit.toggleInBag(item.id);
+                          final msg = item.inBag ? 'Removed from Bag' : 'Added to Bag';
+                          ToastMessage.toastMsg(
+                            msg,
+                            _colors.primary,
+                            _colors.onPrimary,
+                          );
+                        },
                       );
                     },
                   ),

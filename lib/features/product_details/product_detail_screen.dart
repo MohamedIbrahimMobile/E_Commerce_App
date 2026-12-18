@@ -1,5 +1,8 @@
 import 'package:e_commerce_app/core/utils/app_styles.dart';
+import 'package:e_commerce_app/features/saved/ui/cubit/saved_cubit.dart';
+import 'package:e_commerce_app/features/saved/ui/cubit/saved_state.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// Product detail screen of the Prime design (Figma 4-4830).
@@ -171,18 +174,36 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
             Positioned(
               right: 13.w,
               top: 13.w,
-              child: Container(
-                width: 36.w,
-                height: 36.w,
-                decoration: BoxDecoration(
-                  color: _colors.surfaceContainerLowest,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  Icons.favorite_border,
-                  size: 18.w,
-                  color: _colors.onSurface,
-                ),
+              child: BlocBuilder<SavedCubit, SavedState>(
+                builder: (context, state) {
+                  final savedCubit = context.watch<SavedCubit>();
+                  // Dummy product ID for detail demo or dynamic product id
+                  const productId = 'demo_product_id';
+                  final isSaved = savedCubit.isSaved(productId);
+
+                  return GestureDetector(
+                    onTap: () {
+                      if (isSaved) {
+                        savedCubit.removeFromWishlist(productId);
+                      } else {
+                        savedCubit.addToWishlist(productId);
+                      }
+                    },
+                    child: Container(
+                      width: 36.w,
+                      height: 36.w,
+                      decoration: BoxDecoration(
+                        color: _colors.surfaceContainerLowest,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        isSaved ? Icons.favorite_rounded : Icons.favorite_border,
+                        size: 18.w,
+                        color: isSaved ? Colors.red : _colors.onSurface,
+                      ),
+                    ),
+                  );
+                },
               ),
             ),
           ],

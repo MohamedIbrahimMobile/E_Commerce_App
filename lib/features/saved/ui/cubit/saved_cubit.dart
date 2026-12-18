@@ -46,7 +46,13 @@ class SavedCubit extends Cubit<SavedState> {
     _wishlistIds.add(productId);
     try {
       await _addToWishlistUseCase(productId);
-      await getWishlist();
+      final items = await _getWishlistUseCase();
+      _savedItems = items;
+      _wishlistIds.clear();
+      for (final item in items) {
+        _wishlistIds.add(item.id);
+      }
+      emit(SavedActionSuccessState('Added to Saved ❤️', _savedItems));
     } catch (e) {
       _wishlistIds.remove(productId);
       emit(SavedErrorState(e.toString()));
@@ -56,7 +62,7 @@ class SavedCubit extends Cubit<SavedState> {
   Future<void> removeFromWishlist(String productId) async {
     _wishlistIds.remove(productId);
     _savedItems.removeWhere((item) => item.id == productId);
-    emit(SavedSuccessState(List.from(_savedItems)));
+    emit(SavedActionSuccessState('Removed from Saved', List.from(_savedItems)));
 
     try {
       await _removeFromWishlistUseCase(productId);
