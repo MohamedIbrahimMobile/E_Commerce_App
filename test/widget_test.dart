@@ -5,6 +5,9 @@
 // gestures. You can also use WidgetTester to find child widgets in the widget
 // tree, read text, and verify that the values of widget properties are correct.
 
+import 'package:e_commerce_app/core/di/di.dart';
+import 'package:e_commerce_app/features/browse/ui/cubit/browse_cubit.dart';
+import 'package:e_commerce_app/features/home/home_tab/ui/cubit/home_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -13,8 +16,14 @@ import 'package:e_commerce_app/main.dart';
 void main() {
   testWidgets('Counter increments smoke test', (WidgetTester tester) async {
     // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+    await configureDependencies();
 
+    final browseCubit = getIt<BrowseCubit>();
+    final homeCubit = getIt<HomeCubit>();
+
+    await tester.pumpWidget(
+      MyApp(browseCubit: browseCubit, homeCubit: homeCubit, isLoggedIn: false),
+    );
     // Verify that our counter starts at 0.
     expect(find.text('0'), findsOneWidget);
     expect(find.text('1'), findsNothing);

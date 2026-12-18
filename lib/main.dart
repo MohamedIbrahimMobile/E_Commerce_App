@@ -1,52 +1,96 @@
-import 'package:e_commerce_app/core/cache/shared_prefs/shared_prefs_utils.dart';
+import 'package:e_commerce_app/core/cache/shared_prefs_utils.dart';
+import 'package:e_commerce_app/core/di/di.dart';
+import 'package:e_commerce_app/core/theme_cubit/theme_cubit.dart';
+import 'package:e_commerce_app/core/theme_cubit/theme_state.dart';
+import 'package:e_commerce_app/core/utils/app_routes.dart';
+import 'package:e_commerce_app/core/utils/app_theme.dart';
+import 'package:e_commerce_app/features/auth/ui/cubit/auth_cubit.dart';
+import 'package:e_commerce_app/features/auth/ui/screens/auth_screen.dart';
+import 'package:e_commerce_app/features/auth/ui/screens/forgot_password_screen.dart';
+import 'package:e_commerce_app/features/browse/ui/cubit/browse_cubit.dart';
+import 'package:e_commerce_app/features/home/home_tab/ui/cubit/home_cubit.dart';
+import 'package:e_commerce_app/features/cart/cart_screen.dart';
+import 'package:e_commerce_app/features/home/home_screen.dart';
+import 'package:e_commerce_app/features/profile/ui/cubit/profile_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'core/di/di.dart';
-import 'core/utils/app_routes.dart';
-import 'core/utils/app_theme.dart';
-import 'core/utils/my_bloc_observer.dart';
-import 'features/ui/auth/feature/login/login_screen.dart';
-import 'features/ui/auth/feature/register/register_screen.dart';
-import 'features/ui/commerce/home_screen/home_screen.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
   await SharedPrefsUtils.init();
-  configureDependencies();
-  //todo: get token
-  SharedPrefsUtils prefsUtils = getIt();
-  String? token = prefsUtils.getData(key: 'token') as String?;
-  Bloc.observer = MyBlocObserver();
-  runApp(MyApp(
-    isLoggedIn: token?.isNotEmpty ?? false,
-  ));
+  await configureDependencies();
+
+  final authCubit = getIt<AuthCubit>();
+
+  await authCubit.verifyToken();
+
+  final isLoggedIn = authCubit.state.isAuthenticated;
+
+  await authCubit.close();
+
+  final browseCubit = getIt<BrowseCubit>()..getBrowseData();
+  final homeCubit = getIt<HomeCubit>()..getHomeProducts();
+
+  runApp(
+    MyApp(
+      isLoggedIn: isLoggedIn,
+      browseCubit: browseCubit,
+      homeCubit: homeCubit,
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
   final bool isLoggedIn;
-  const MyApp({super.key, this.isLoggedIn = false});
+  final BrowseCubit browseCubit;
+  final HomeCubit homeCubit;
+
+  const MyApp({
+    super.key,
+    required this.isLoggedIn,
+    required this.browseCubit,
+    required this.homeCubit,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return ScreenUtilInit(
-      designSize: const Size(430, 932),
-      minTextAdapt: true,
-      splitScreenMode: true,
-      builder: (context, child) {
-        return MaterialApp(
-          debugShowCheckedModeBanner: false,
-          initialRoute: isLoggedIn ? AppRoutes.homeRoute : AppRoutes.loginRoute,
-          routes: {
-            AppRoutes.loginRoute: (context) => LoginScreen(),
-            AppRoutes.registerRoute: (context) => RegisterScreen(),
-            AppRoutes.homeRoute: (context) => HomeScreen(),
-            //AppRoutes.cartRoute: (context) => CartScreen(),
-            //AppRoutes.productRoute: (context) => ProductDetailsScreen(),
-          },
-          theme: AppTheme.lightTheme,
-        );
-      },
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (_) => ThemeCubit()),
+        BlocProvider(create: (_) => getIt<AuthCubit>()),
+        BlocProvider(create: (_) => getIt<ProfileCubit>()),
+        BlocProvider.value(value: browseCubit),
+        BlocProvider.value(value: homeCubit),
+      ],
+      child: BlocBuilder<ThemeCubit, ThemeState>(
+        builder: (context, state) {
+          return ScreenUtilInit(
+            designSize: const Size(430, 932),
+            minTextAdapt: true,
+            splitScreenMode: true,
+            builder: (context, child) {
+              return MaterialApp(
+                debugShowCheckedModeBanner: false,
+                initialRoute: isLoggedIn
+                    ? AppRoutes.homeRoute
+                    : AppRoutes.authRoute,
+                routes: {
+                  AppRoutes.authRoute: (context) => const AuthScreen(),
+                  AppRoutes.forgetPasswordRoute: (context) =>
+                      const ForgotPasswordScreen(),
+                  AppRoutes.homeRoute: (context) => const HomeScreen(),
+                  AppRoutes.cartRoute: (context) => const CartScreen(),
+                },
+                theme: AppTheme.lightTheme,
+                darkTheme: AppTheme.darkTheme,
+                themeMode: state.themeMode,
+              );
+            },
+          );
+        },
+      ),
     );
   }
 }
