@@ -19,6 +19,11 @@ import 'package:e_commerce_app/features/home/home_tab/data/repositories/home_rep
 import 'package:e_commerce_app/features/home/home_tab/domain/repositories/home_repository.dart';
 import 'package:e_commerce_app/features/home/home_tab/domain/use_cases/get_home_products_use_case.dart';
 import 'package:e_commerce_app/features/home/home_tab/ui/cubit/home_cubit.dart';
+import 'package:e_commerce_app/features/product_details/data/data_sources/product_details_remote_data_source.dart';
+import 'package:e_commerce_app/features/product_details/data/repositories/product_details_repository_impl.dart';
+import 'package:e_commerce_app/features/product_details/domain/repositories/product_details_repository.dart';
+import 'package:e_commerce_app/features/product_details/domain/use_cases/get_product_details_use_case.dart';
+import 'package:e_commerce_app/features/product_details/ui/cubit/product_details_cubit.dart';
 import 'package:e_commerce_app/features/profile/data/data_source/profile_remote_data_source.dart';
 import 'package:e_commerce_app/features/profile/data/repositories/profile_repository_impl.dart';
 import 'package:e_commerce_app/features/profile/domain/repositories/profile_repository.dart';
@@ -122,7 +127,6 @@ Future<void> configureDependencies() async {
   );
 
   // Profile
-
   getIt.registerLazySingleton<ProfileRemoteDataSource>(
     () => ProfileRemoteDataSource(getIt<ApiService>()),
   );
@@ -291,6 +295,25 @@ Future<void> configureDependencies() async {
       updateCartQuantityUseCase: getIt<UpdateCartQuantityUseCase>(),
       removeFromCartUseCase: getIt<RemoveFromCartUseCase>(),
       clearCartUseCase: getIt<ClearCartUseCase>(),
+    ),
+  );
+
+  // Product Details
+  getIt.registerLazySingleton<ProductDetailsRemoteDataSource>(
+    () => ProductDetailsRemoteDataSource(getIt<ApiService>()),
+  );
+
+  getIt.registerLazySingleton<ProductDetailsRepository>(
+    () => ProductDetailsRepositoryImpl(getIt<ProductDetailsRemoteDataSource>()),
+  );
+
+  getIt.registerLazySingleton<GetProductDetailsUseCase>(
+    () => GetProductDetailsUseCase(getIt<ProductDetailsRepository>()),
+  );
+
+  getIt.registerFactory<ProductDetailsCubit>(
+    () => ProductDetailsCubit(
+      getProductDetailsUseCase: getIt<GetProductDetailsUseCase>(),
     ),
   );
 }

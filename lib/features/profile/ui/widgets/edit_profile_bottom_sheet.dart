@@ -1,4 +1,5 @@
 import 'package:e_commerce_app/core/utils/flutter_toast.dart';
+import 'package:e_commerce_app/core/utils/validators.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -19,14 +20,20 @@ class _EditProfileBottomSheetState extends State<EditProfileBottomSheet> {
   late final TextEditingController _nameController;
   late final TextEditingController _phoneController;
 
+  late String _initialName;
+  late String _initialPhone;
+
   @override
   void initState() {
     super.initState();
 
-    final user = context.read<ProfileCubit>().state.user;
+    final user = context.read<ProfileCubit>().state.user!;
 
-    _nameController = TextEditingController(text: user?.name ?? '');
-    _phoneController = TextEditingController(text: user?.phone ?? '');
+    _initialName = user.name;
+    _initialPhone = user.phone;
+
+    _nameController = TextEditingController(text: _initialName);
+    _phoneController = TextEditingController(text: _initialPhone);
   }
 
   @override
@@ -39,30 +46,38 @@ class _EditProfileBottomSheetState extends State<EditProfileBottomSheet> {
   Future<void> _saveChanges() async {
     if (!_formKey.currentState!.validate()) return;
 
-    final cubit = context.read<ProfileCubit>();
+    final name = _nameController.text.trim();
+    final phone = _phoneController.text.trim();
 
-    await cubit.updateProfile(
-      name: _nameController.text.trim(),
-      phone: _phoneController.text.trim(),
-    );
+    // Check if anything actually changed.
+    if (name == _initialName && phone == _initialPhone) {
+      ToastMessage.toastMsg(
+        'No changes to save.',
+        Theme.of(context).colorScheme.primary,
+        Theme.of(context).colorScheme.onPrimary,
+      );
+
+      Navigator.pop(context);
+      return;
+    }
+
+    await context.read<ProfileCubit>().updateProfile(name: name, phone: phone);
 
     if (!mounted) return;
 
-    final state = cubit.state;
-
+    final state = context.read<ProfileCubit>().state;
     final colors = Theme.of(context).colorScheme;
 
     if (state.status == ProfileStatus.success) {
-      await ToastMessage.toastMsg(
+      ToastMessage.toastMsg(
         state.message ?? 'Profile updated successfully.',
         colors.primary,
         colors.onPrimary,
       );
 
-      if (!mounted) return;
       Navigator.pop(context);
-    } else {
-      await ToastMessage.toastMsg(
+    } else if (state.status == ProfileStatus.failure) {
+      ToastMessage.toastMsg(
         state.message ?? 'Something went wrong.',
         colors.error,
         colors.onError,
@@ -106,12 +121,7 @@ class _EditProfileBottomSheetState extends State<EditProfileBottomSheet> {
 
                   const SizedBox(height: 24),
 
-                  Text(
-                    'Edit Profile',
-                    style: textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
+                  Text('Edit Profile', style: textTheme.titleMedium),
 
                   const SizedBox(height: 6),
 
@@ -129,17 +139,7 @@ class _EditProfileBottomSheetState extends State<EditProfileBottomSheet> {
                     controller: _nameController,
                     hint: 'Enter your full name',
                     icon: Icons.person_outline,
-                    validator: (value) {
-                      if (value == null || value.trim().isEmpty) {
-                        return 'Please enter your name';
-                      }
-
-                      if (value.trim().length < 3) {
-                        return 'Name must be at least 3 characters';
-                      }
-
-                      return null;
-                    },
+                    validator: AppValidators.validateFullName,
                   ),
 
                   const SizedBox(height: 20),
@@ -150,19 +150,7 @@ class _EditProfileBottomSheetState extends State<EditProfileBottomSheet> {
                     hint: 'Enter your phone number',
                     icon: Icons.phone_outlined,
                     keyboardType: TextInputType.phone,
-                    validator: (value) {
-                      if (value == null || value.trim().isEmpty) {
-                        return 'Please enter your phone number';
-                      }
-
-                      if (!RegExp(
-                        r'^\+?[0-9]{10,15}$',
-                      ).hasMatch(value.trim())) {
-                        return 'Please enter a valid phone number';
-                      }
-
-                      return null;
-                    },
+                    validator: AppValidators.validatePhoneNumber,
                   ),
 
                   const SizedBox(height: 28),

@@ -22,16 +22,16 @@ class BagButton extends StatelessWidget {
             ElevatedButton(
               onPressed: () => Navigator.pushNamed(context, AppRoutes.cartRoute),
               style: ElevatedButton.styleFrom(
-                minimumSize: Size(50.w, 50.h),
+                minimumSize: Size(45.w, 45.h),
                 backgroundColor: colors.onSecondary,
                 padding: EdgeInsets.zero,
               ),
-              child: Icon(Icons.shopping_bag_outlined, color: colors.surface, size: 22.r),
+              child: Icon(Icons.shopping_bag_outlined, color: colors.surface, size: 22),
             ),
             if (itemCount > 0)
               Positioned(
-                top: 4.h,
-                right: 4.w,
+                top: 2.h,
+                right: 2.w,
                 child: Container(
                   padding: EdgeInsets.all(4.w),
                   decoration: BoxDecoration(
