@@ -23,6 +23,9 @@ abstract final class AppStyles {
       GoogleFonts.spaceGrotesk(fontSize: 14, fontWeight: FontWeight.bold);
 
   // Plus Jakarta Sans — titles, body and labels
+  static TextStyle get appBarTitle =>
+      GoogleFonts.plusJakartaSans(fontSize: 20, fontWeight: FontWeight.w700);
+
   static TextStyle get titleMedium =>
       GoogleFonts.plusJakartaSans(fontSize: 16, fontWeight: FontWeight.w700);
 

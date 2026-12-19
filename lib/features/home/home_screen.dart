@@ -1,11 +1,12 @@
 import 'package:e_commerce_app/core/utils/app_assets.dart';
 import 'package:e_commerce_app/core/utils/app_colors.dart';
+import 'package:e_commerce_app/core/utils/app_styles.dart';
 import 'package:e_commerce_app/core/widgets/bag_button.dart';
 import 'package:e_commerce_app/features/browse/ui/browse_screen.dart';
 import 'package:e_commerce_app/features/home/home_tab/ui/cubit/home_cubit.dart';
 import 'package:e_commerce_app/features/home/home_tab/ui/home_tab.dart';
 import 'package:e_commerce_app/features/profile/ui/profile_tab.dart';
-import 'package:e_commerce_app/features/saved/saved_tab.dart';
+import 'package:e_commerce_app/features/saved/ui/saved_tab.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -22,7 +23,7 @@ class _HomeScreenState extends State<HomeScreen> {
   final GlobalKey<BrowseScreenState> _browseKey =
       GlobalKey<BrowseScreenState>();
 
-  final List<String> _titleScreen = ['Prime', 'Browse', 'Saved', 'Account'];
+  final List<String> _titleScreen = ['PRIME', 'Browse', 'Saved', 'Profile'];
 
   final List<BottomNavigationBarItem> _items = const [
     BottomNavigationBarItem(icon: Icon(Icons.home_rounded), label: 'Home'),
@@ -31,7 +32,7 @@ class _HomeScreenState extends State<HomeScreen> {
       label: 'Browse',
     ),
     BottomNavigationBarItem(icon: Icon(Icons.favorite_rounded), label: 'Saved'),
-    BottomNavigationBarItem(icon: Icon(Icons.person_rounded), label: 'Account'),
+    BottomNavigationBarItem(icon: Icon(Icons.person_rounded), label: 'Profile'),
   ];
 
   @override
@@ -42,18 +43,21 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        leadingWidth: 50,
-        titleSpacing: 8,
+        leadingWidth: 53.w,
+        titleSpacing: 8.w,
         leading: Padding(
           padding: EdgeInsets.only(left: 10.w),
           child: Image.asset(
             isDark ? AppAssets.primeLogoDark : AppAssets.primeLogoLight,
           ),
         ),
-        title: Text(_titleScreen[_selectedIndex]),
+        title: Text(
+          _titleScreen[_selectedIndex],
+          style: AppStyles.appBarTitle,
+        ),
         actionsPadding: EdgeInsets.only(right: 16.w),
         actions: [
-          if (_selectedIndex == 0 || _selectedIndex == 2)
+          if (_selectedIndex == 0)
             ElevatedButton(
               onPressed: () {
                 setState(() {
@@ -72,13 +76,13 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Image.asset(
                 AppAssets.searchIcon,
                 color: colors.onSurface,
-                width: 16,
+                width: 16.w,
               ),
             ),
           SizedBox(width: 2.w),
           BagButton(),
         ],
-        bottom: _selectedIndex == 3 || _selectedIndex == 0
+        bottom: _selectedIndex != 1
             ? PreferredSize(
                 preferredSize: const Size.fromHeight(1),
                 child: Container(height: 1, color: colors.outlineVariant),
@@ -125,7 +129,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 _selectedIndex = index;
               });
             },
-            iconSize: 20,
+            iconSize: 20.sp,
           ),
         ),
       ),

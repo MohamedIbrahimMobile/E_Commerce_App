@@ -24,56 +24,35 @@ void main() async {
   await SharedPrefsUtils.init();
   await configureDependencies();
 
-  final authCubit = getIt<AuthCubit>();
+  final themeCubit = getIt<ThemeCubit>();
+  await themeCubit.loadTheme();
 
+  final authCubit = getIt<AuthCubit>();
   await authCubit.verifyToken();
 
   final isLoggedIn = authCubit.state.isAuthenticated;
 
   await authCubit.close();
 
-  final browseCubit = getIt<BrowseCubit>()..getBrowseData();
-  final homeCubit = getIt<HomeCubit>()..getHomeProducts();
-  final savedCubit = getIt<SavedCubit>();
-
-  if (isLoggedIn) {
-    savedCubit.getWishlist();
-  }
-
-  runApp(
-    MyApp(
-      isLoggedIn: isLoggedIn,
-      browseCubit: browseCubit,
-      homeCubit: homeCubit,
-      savedCubit: savedCubit,
-    ),
-  );
+  runApp(MyApp(isLoggedIn: isLoggedIn, themeCubit: themeCubit));
 }
 
 class MyApp extends StatelessWidget {
   final bool isLoggedIn;
-  final BrowseCubit browseCubit;
-  final HomeCubit homeCubit;
-  final SavedCubit savedCubit;
+  final ThemeCubit themeCubit;
 
-  const MyApp({
-    super.key,
-    required this.isLoggedIn,
-    required this.browseCubit,
-    required this.homeCubit,
-    required this.savedCubit,
-  });
+  const MyApp({super.key, required this.isLoggedIn, required this.themeCubit});
 
   @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
-        BlocProvider(create: (_) => ThemeCubit()),
+        BlocProvider.value(value: themeCubit),
         BlocProvider(create: (_) => getIt<AuthCubit>()),
         BlocProvider(create: (_) => getIt<ProfileCubit>()),
-        BlocProvider.value(value: browseCubit),
-        BlocProvider.value(value: homeCubit),
-        BlocProvider.value(value: savedCubit),
+        BlocProvider(create: (_) => getIt<BrowseCubit>()),
+        BlocProvider(create: (_) => getIt<HomeCubit>()),
+        BlocProvider(create: (_) => getIt<SavedCubit>()),
       ],
       child: BlocBuilder<ThemeCubit, ThemeState>(
         builder: (context, state) {

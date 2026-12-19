@@ -7,6 +7,7 @@ import 'package:e_commerce_app/features/auth/ui/widgets/auth_field.dart';
 import 'package:e_commerce_app/features/auth/ui/widgets/auth_password_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../widgets/forgot_password_steps.dart';
 import '../widgets/otp_input.dart';
@@ -143,10 +144,10 @@ class _ForgotPasswordCardState extends State<ForgotPasswordCard> {
 
         return Container(
           width: double.infinity,
-          padding: const EdgeInsets.all(24),
+          padding: EdgeInsets.all(20.w),
           decoration: BoxDecoration(
             color: colors.surface,
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(20.r),
             border: Border.all(color: colors.outlineVariant),
           ),
           child: Column(
@@ -154,7 +155,7 @@ class _ForgotPasswordCardState extends State<ForgotPasswordCard> {
             children: [
               ForgotPasswordSteps(currentStep: _currentStep),
 
-              const SizedBox(height: 28),
+              SizedBox(height: 30.h),
 
               if (_currentStep == 0) ...[
                 Form(
@@ -169,7 +170,7 @@ class _ForgotPasswordCardState extends State<ForgotPasswordCard> {
                   ),
                 ),
 
-                const SizedBox(height: 20),
+                SizedBox(height: 20.h),
 
                 _buildButton(
                   text: 'Send Verification Code',
@@ -181,7 +182,7 @@ class _ForgotPasswordCardState extends State<ForgotPasswordCard> {
               if (_currentStep == 1) ...[
                 Text('VERIFICATION CODE', style: textTheme.labelSmall),
 
-                const SizedBox(height: 12),
+                SizedBox(height: 12.h),
 
                 OtpInput(
                   key: const ValueKey('reset_otp'),
@@ -192,11 +193,11 @@ class _ForgotPasswordCardState extends State<ForgotPasswordCard> {
                   },
                 ),
 
-                const SizedBox(height: 20),
+                SizedBox(height: 20.h),
 
                 ResendCodeTimer(onResend: _resendCode),
 
-                const SizedBox(height: 24),
+                SizedBox(height: 24.h),
 
                 _buildButton(
                   text: 'Verify Code',
@@ -222,7 +223,7 @@ class _ForgotPasswordCardState extends State<ForgotPasswordCard> {
                         validator: AppValidators.validatePassword,
                       ),
 
-                      const SizedBox(height: 16),
+                      SizedBox(height: 16.h),
 
                       AuthPasswordField(
                         controller: _confirmPasswordController,
@@ -244,7 +245,7 @@ class _ForgotPasswordCardState extends State<ForgotPasswordCard> {
                   ),
                 ),
 
-                const SizedBox(height: 24),
+                SizedBox(height: 25.h),
 
                 _buildButton(
                   text: 'Reset Password',
@@ -266,13 +267,13 @@ class _ForgotPasswordCardState extends State<ForgotPasswordCard> {
   }) {
     return SizedBox(
       width: double.infinity,
-      height: 48,
+      height: 55.h,
       child: ElevatedButton(
         onPressed: isLoading ? null : onPressed,
         child: isLoading
-            ? const SizedBox(
-                width: 22,
-                height: 22,
+            ? SizedBox(
+                width: 22.w,
+                height: 22.h,
                 child: CircularProgressIndicator(strokeWidth: 2),
               )
             : Text(text),

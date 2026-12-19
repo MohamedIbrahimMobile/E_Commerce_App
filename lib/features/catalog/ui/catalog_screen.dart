@@ -1,7 +1,7 @@
 import 'package:e_commerce_app/core/di/di.dart';
 import 'package:e_commerce_app/core/widgets/custom_app_bar.dart';
 import 'package:e_commerce_app/features/home/home_tab/domain/entities/home_product_entity.dart';
-import 'package:e_commerce_app/features/home/home_tab/ui/widgets/prime_product_card.dart';
+import 'package:e_commerce_app/core/widgets/prime_product_card.dart';
 import 'package:e_commerce_app/features/catalog/ui/cubit/catalog_cubit.dart';
 import 'package:e_commerce_app/features/catalog/ui/cubit/catalog_state.dart';
 import 'package:flutter/material.dart';
