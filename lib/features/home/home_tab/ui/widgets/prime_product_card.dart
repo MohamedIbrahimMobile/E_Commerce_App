@@ -1,4 +1,5 @@
 import 'package:e_commerce_app/core/utils/app_colors.dart';
+import 'package:e_commerce_app/core/utils/app_routes.dart';
 import 'package:e_commerce_app/core/utils/app_styles.dart';
 import 'package:e_commerce_app/features/home/home_tab/domain/entities/home_product_entity.dart';
 import 'package:e_commerce_app/features/saved/ui/cubit/saved_cubit.dart';
@@ -32,7 +33,13 @@ class PrimeProductCard extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return GestureDetector(
-      onTap: () {},
+      onTap: () {
+        Navigator.pushNamed(
+          context,
+          AppRoutes.productDetailsRoute,
+          arguments: product.id,
+        );
+      },
       child: Container(
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
@@ -66,7 +73,10 @@ class PrimeProductCard extends StatelessWidget {
                         left: 8.w,
                         top: 9.w,
                         child: Container(
-                          padding: EdgeInsets.symmetric(horizontal: 7.w, vertical: 3.h),
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 7.w,
+                            vertical: 3.h,
+                          ),
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
                             color: colorScheme.primary,

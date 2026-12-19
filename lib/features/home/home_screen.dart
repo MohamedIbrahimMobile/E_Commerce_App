@@ -64,7 +64,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 });
               },
               style: ElevatedButton.styleFrom(
-                minimumSize: Size(50.w, 50.h),
+                minimumSize: Size(45.w, 45.h),
                 backgroundColor: colors.surfaceContainerLow,
                 padding: EdgeInsets.zero,
                 side: BorderSide(width: 1, color: colors.outlineVariant),
@@ -72,10 +72,10 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Image.asset(
                 AppAssets.searchIcon,
                 color: colors.onSurface,
-                width: 18,
+                width: 16,
               ),
             ),
-          SizedBox(width: 8.w),
+          SizedBox(width: 2.w),
           BagButton(),
         ],
         bottom: _selectedIndex == 3 || _selectedIndex == 0

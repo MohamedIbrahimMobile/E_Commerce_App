@@ -271,17 +271,23 @@ class _CartScreenState extends State<CartScreen> {
             child: Row(
               children: [
                 Expanded(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    alignment: Alignment.centerLeft,
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).cardColor,
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Text(
-                      'Enter code (e.g. PRIME10)',
-                      style: _textTheme.bodySmall?.copyWith(
-                        color: _colors.onSurfaceVariant,
+                  child: TextField(
+                    keyboardType: TextInputType.text,
+                    style: _textTheme.bodyMedium,
+                    decoration: InputDecoration(
+                      hintText: 'e.g. PRIME10',
+                      filled: true,
+                      fillColor: _colors.surfaceContainerLow,
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(color: _colors.outlineVariant),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(
+                          color: _colors.primary,
+                          width: 1.5,
+                        ),
                       ),
                     ),
                   ),

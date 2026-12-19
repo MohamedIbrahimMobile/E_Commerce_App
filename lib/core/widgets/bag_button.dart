@@ -12,7 +12,7 @@ class BagButton extends StatelessWidget {
     return ElevatedButton(
       onPressed: () => Navigator.pushNamed(context, AppRoutes.cartRoute),
       style: ElevatedButton.styleFrom(
-        minimumSize: Size(50.w, 50.h),
+        minimumSize: Size(45.w, 45.h),
         backgroundColor: colors.onSecondary,
         padding: EdgeInsets.zero,
       ),
