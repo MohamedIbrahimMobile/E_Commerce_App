@@ -1,3 +1,4 @@
+import 'package:e_commerce_app/core/theme_cubit/theme_cubit.dart';
 import 'package:e_commerce_app/features/auth/data/data_sources/auth_remote_data_source.dart';
 import 'package:e_commerce_app/features/auth/data/repository/auth_repository_impl.dart';
 import 'package:e_commerce_app/features/auth/domain/repositories/auth_repository.dart';
@@ -69,6 +70,10 @@ final getIt = GetIt.instance;
 Future<void> configureDependencies() async {
   // Core
   getIt.registerLazySingleton<SharedPrefsUtils>(() => SharedPrefsUtils());
+
+  getIt.registerFactory<ThemeCubit>(
+    () => ThemeCubit(getIt<SharedPrefsUtils>()),
+  );
 
   getIt.registerLazySingleton<ApiService>(
     () => ApiService(getIt<SharedPrefsUtils>()),
@@ -175,7 +180,7 @@ Future<void> configureDependencies() async {
     () => GetBrandsUseCase(getIt<BrowseRepository>()),
   );
 
-  getIt.registerLazySingleton<BrowseCubit>(
+  getIt.registerFactory<BrowseCubit>(
     () => BrowseCubit(getIt<GetCategoriesUseCase>(), getIt<GetBrandsUseCase>()),
   );
 
@@ -192,7 +197,7 @@ Future<void> configureDependencies() async {
     () => GetHomeProductsUseCase(getIt<HomeRepository>()),
   );
 
-  getIt.registerLazySingleton<HomeCubit>(
+  getIt.registerFactory<HomeCubit>(
     () => HomeCubit(getIt<GetHomeProductsUseCase>()),
   );
 
@@ -251,7 +256,7 @@ Future<void> configureDependencies() async {
     () => RemoveFromWishlistUseCase(getIt<SavedRepository>()),
   );
 
-  getIt.registerLazySingleton<SavedCubit>(
+  getIt.registerFactory<SavedCubit>(
     () => SavedCubit(
       getWishlistUseCase: getIt<GetWishlistUseCase>(),
       addToWishlistUseCase: getIt<AddToWishlistUseCase>(),

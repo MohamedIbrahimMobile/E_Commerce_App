@@ -7,6 +7,8 @@ import 'package:e_commerce_app/features/profile/ui/cubit/profile_cubit.dart';
 import 'package:e_commerce_app/features/profile/ui/cubit/profile_state.dart';
 import 'package:e_commerce_app/features/profile/ui/widgets/change_password_bottom_sheet.dart';
 import 'package:e_commerce_app/features/profile/ui/widgets/edit_profile_bottom_sheet.dart';
+import 'package:e_commerce_app/features/saved/ui/cubit/saved_cubit.dart';
+import 'package:e_commerce_app/features/saved/ui/cubit/saved_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -52,6 +54,12 @@ class _ProfileTabState extends State<ProfileTab> {
     super.initState();
 
     context.read<ProfileCubit>().getProfile();
+
+    final savedCubit = context.read<SavedCubit>();
+
+    if (savedCubit.state is SavedInitialState) {
+      savedCubit.getWishlist();
+    }
   }
 
   @override
@@ -170,12 +178,11 @@ class _ProfileTabState extends State<ProfileTab> {
               children: [
                 _statCard('0', 'Orders'),
                 SizedBox(width: 10.w),
-                BlocBuilder<ProfileCubit, ProfileState>(
+                BlocBuilder<SavedCubit, SavedState>(
                   builder: (context, state) {
-                    return _statCard(
-                      state.user?.wishlistCount.toString() ?? '—',
-                      'Saved',
-                    );
+                    final count = context.read<SavedCubit>().savedItems.length;
+
+                    return _statCard(count.toString(), 'Saved');
                   },
                 ),
                 SizedBox(width: 10.w),

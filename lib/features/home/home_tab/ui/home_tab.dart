@@ -1,4 +1,5 @@
 import 'package:e_commerce_app/core/utils/app_colors.dart';
+import 'package:e_commerce_app/core/widgets/multi_bloc_builder.dart';
 import 'package:e_commerce_app/features/browse/domain/entities/brand_entity.dart';
 import 'package:e_commerce_app/features/browse/domain/entities/category_entity.dart';
 import 'package:e_commerce_app/features/browse/ui/cubit/browse_cubit.dart';
@@ -9,7 +10,7 @@ import 'package:e_commerce_app/features/home/home_tab/domain/entities/home_produ
 import 'package:e_commerce_app/features/home/home_tab/ui/cubit/home_cubit.dart';
 import 'package:e_commerce_app/features/home/home_tab/ui/cubit/home_state.dart';
 import 'package:e_commerce_app/features/home/home_tab/ui/widgets/prime_banner.dart';
-import 'package:e_commerce_app/features/home/home_tab/ui/widgets/prime_product_card.dart';
+import 'package:e_commerce_app/core/widgets/prime_product_card.dart';
 import 'package:e_commerce_app/features/home/home_tab/ui/widgets/prime_section_header.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -56,27 +57,46 @@ class _HomeTabState extends State<HomeTab> {
   }
 
   @override
+  void initState() {
+    super.initState();
+
+    context.read<HomeCubit>().getHomeProducts();
+    context.read<BrowseCubit>().getBrowseData();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SingleChildScrollView(
-        padding: EdgeInsets.symmetric(vertical: 20.h),
-        child: BlocBuilder<HomeCubit, HomeState>(
-          builder: (context, state) {
-            if (state.status == HomeStatus.loading ||
-                state.status == HomeStatus.initial) {
-              return _sectionLoading();
-            }
+      body: MultiBlocBuilder(
+        blocs: [context.read<HomeCubit>(), context.read<BrowseCubit>()],
+        isLoading: (bloc) {
+          final status = bloc.state.status;
 
-            if (state.status == HomeStatus.failure) {
-              return _sectionError(
-                message: 'Failed to load products',
-                onRetry: () => context.read<HomeCubit>().getHomeProducts(),
-              );
-            }
+          return status == HomeStatus.initial ||
+              status == HomeStatus.loading ||
+              status == BrowseStatus.initial ||
+              status == BrowseStatus.loading;
+        },
+        hasError: (bloc) {
+          final status = bloc.state.status;
 
-            return Column(
+          return status == HomeStatus.failure || status == BrowseStatus.failure;
+        },
+        onRetry: () {
+          context.read<HomeCubit>().getHomeProducts();
+          context.read<BrowseCubit>().getBrowseData();
+        },
+        builder: (context) {
+          final homeState = context.read<HomeCubit>().state;
+          final browseState = context.read<BrowseCubit>().state;
+
+          return SingleChildScrollView(
+            padding: EdgeInsets.symmetric(vertical: 20.h),
+            child: Column(
               children: [
-                PrimeBanner(products: state.featuredProducts.take(3).toList()),
+                PrimeBanner(
+                  products: homeState.featuredProducts.take(3).toList(),
+                ),
 
                 SizedBox(height: 30.h),
 
@@ -84,20 +104,22 @@ class _HomeTabState extends State<HomeTab> {
                   title: 'Shop by Category',
                   onViewAll: widget.onOpenBrowse,
                 ),
+
                 SizedBox(height: 15.h),
-                _categorySection(),
+
+                _categorySection(browseState),
 
                 SizedBox(height: 30.h),
 
                 _specialOffers(
-                  products: state.randomOffers,
+                  products: homeState.randomOffers,
                   onViewAll: () {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
                         builder: (_) => CatalogScreen(
                           title: 'Special Offers',
-                          products: state.specialOffers,
+                          products: homeState.specialOffers,
                         ),
                       ),
                     );
@@ -108,14 +130,14 @@ class _HomeTabState extends State<HomeTab> {
 
                 _productSection(
                   title: 'Featured Products',
-                  products: state.featuredProducts,
+                  products: homeState.featuredProducts,
                   onViewAll: () {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
                         builder: (_) => CatalogScreen(
                           title: 'Featured Products',
-                          products: state.featuredProducts,
+                          products: homeState.featuredProducts,
                         ),
                       ),
                     );
@@ -128,21 +150,23 @@ class _HomeTabState extends State<HomeTab> {
                   title: 'Featured Brands',
                   onViewAll: widget.onOpenBrowse,
                 ),
+
                 SizedBox(height: 15.h),
-                _featuredBrands(),
+
+                _featuredBrands(browseState),
 
                 SizedBox(height: 30.h),
 
                 _productSection(
                   title: 'Best Sellers',
-                  products: state.bestSellers,
+                  products: homeState.bestSellers,
                   onViewAll: () {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
                         builder: (_) => CatalogScreen(
                           title: 'Best Sellers',
-                          products: state.bestSellers,
+                          products: homeState.bestSellers,
                         ),
                       ),
                     );
@@ -153,64 +177,48 @@ class _HomeTabState extends State<HomeTab> {
 
                 _productSection(
                   title: 'Top Rated',
-                  products: state.topRated,
+                  products: homeState.topRated,
                   onViewAll: () {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
                         builder: (_) => CatalogScreen(
                           title: 'Top Rated',
-                          products: state.topRated,
+                          products: homeState.topRated,
                         ),
                       ),
                     );
                   },
                 ),
               ],
-            );
-          },
-        ),
+            ),
+          );
+        },
       ),
     );
   }
 
   // Categories
-  Widget _categorySection() {
-    return BlocBuilder<BrowseCubit, BrowseState>(
-      builder: (context, state) {
-        if (state.status == BrowseStatus.loading ||
-            state.status == BrowseStatus.initial) {
-          return _sectionLoading(height: 120.h);
-        }
+  Widget _categorySection(BrowseState state) {
+    if (state.categories.isEmpty) {
+      return _emptyView(message: 'No categories available', height: 120.h);
+    }
 
-        if (state.status == BrowseStatus.failure) {
-          return _sectionError(
-            message: 'Failed to load categories',
-            onRetry: () => context.read<BrowseCubit>().getBrowseData(),
-          );
-        }
+    final categories = state.categories.take(6).toList();
 
-        if (state.categories.isEmpty) {
-          return _emptyView(message: 'No categories available', height: 120.h);
-        }
+    return SizedBox(
+      height: 140.h,
+      child: ListView.separated(
+        padding: EdgeInsets.symmetric(horizontal: 20.w),
+        scrollDirection: Axis.horizontal,
+        itemCount: categories.length,
+        separatorBuilder: (_, _) => SizedBox(width: 15.w),
+        itemBuilder: (context, index) {
+          final category = categories[index];
 
-        final categories = state.categories.take(6).toList();
-
-        return SizedBox(
-          height: 140.h,
-          child: ListView.separated(
-            padding: EdgeInsets.symmetric(horizontal: 20.w),
-            scrollDirection: Axis.horizontal,
-            itemCount: categories.length,
-            separatorBuilder: (_, _) => SizedBox(width: 15.w),
-            itemBuilder: (context, index) {
-              final category = categories[index];
-
-              return _categoryCard(category);
-            },
-          ),
-        );
-      },
+          return _categoryCard(category);
+        },
+      ),
     );
   }
 
@@ -355,77 +363,36 @@ class _HomeTabState extends State<HomeTab> {
   }
 
   // Brands
-  Widget _featuredBrands() {
-    return BlocBuilder<BrowseCubit, BrowseState>(
-      builder: (context, state) {
-        if (state.status == BrowseStatus.loading ||
-            state.status == BrowseStatus.initial) {
-          return _sectionLoading(height: 140.h);
-        }
+  Widget _featuredBrands(BrowseState state) {
+    if (state.brands.isEmpty) {
+      return _emptyView(message: 'No brands available', height: 120.h);
+    }
 
-        if (state.status == BrowseStatus.failure) {
-          return _sectionError(
-            message: 'Failed to load brands',
-            onRetry: () => context.read<BrowseCubit>().getBrowseData(),
-          );
-        }
+    final brands = state.brands.take(6).toList();
 
-        if (state.brands.isEmpty) {
-          return _emptyView(message: 'No brands available', height: 120.h);
-        }
-
-        final brands = state.brands.take(6).toList();
-
-        return Container(
-          margin: EdgeInsets.symmetric(horizontal: 20.w),
-          child: GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              mainAxisSpacing: 10.h,
-              crossAxisSpacing: 10.w,
-              mainAxisExtent: 100.h,
-            ),
-            itemCount: brands.length,
-            itemBuilder: (context, index) {
-              return BrandCard(
-                brand: brands[index],
-                onTap: () => _openBrandCatalog(brands[index]),
-              );
-            },
-          ),
-        );
-      },
-    );
-  }
-
-  // Shared States
-  Widget _sectionLoading({double height = 360}) {
-    return SizedBox(
-      height: height,
-      child: const Center(child: CircularProgressIndicator()),
-    );
-  }
-
-  Widget _sectionError({
-    required String message,
-    required VoidCallback onRetry,
-  }) {
-    return SizedBox(
-      height: 120.h,
-      child: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(message, style: _textTheme.bodyMedium),
-            TextButton(onPressed: onRetry, child: const Text('Retry')),
-          ],
+    return Container(
+      margin: EdgeInsets.symmetric(horizontal: 20.w),
+      child: GridView.builder(
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+          mainAxisSpacing: 10.h,
+          crossAxisSpacing: 10.w,
+          mainAxisExtent: 100.h,
         ),
+        itemCount: brands.length,
+        itemBuilder: (context, index) {
+          return BrandCard(
+            brand: brands[index],
+            onTap: () => _openBrandCatalog(brands[index]),
+          );
+        },
       ),
     );
   }
 
+  // Empty State
   Widget _emptyView({required String message, double height = 120}) {
     return SizedBox(
       height: height,

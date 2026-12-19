@@ -78,9 +78,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           }
 
           return Scaffold(
-            appBar: CustomAppBar(
-              title: 'Product Details',
-            ),
+            appBar: CustomAppBar(title: 'Product Details'),
             body: SafeArea(
               child: Column(
                 children: [
@@ -125,12 +123,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     ),
                   ),
 
-                  ProductBottomBar(
-                    product: product,
-                    quantity: _quantity,
-                    isFavorite: false,
-                    onFavoriteTap: () {},
-                  ),
+                  ProductBottomBar(product: product, quantity: _quantity),
                 ],
               ),
             ),
@@ -139,5 +132,4 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       ),
     );
   }
-
 }

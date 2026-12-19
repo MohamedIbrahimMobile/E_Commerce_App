@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class AuthField extends StatelessWidget {
   const AuthField({
@@ -26,7 +27,7 @@ class AuthField extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(label, style: textTheme.labelSmall),
-        const SizedBox(height: 8),
+        SizedBox(height: 10.h),
         TextFormField(
           controller: controller,
           keyboardType: keyboardType,
@@ -57,11 +58,11 @@ class AuthField extends StatelessWidget {
         color: colorScheme.onSurfaceVariant,
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(12.r),
         borderSide: BorderSide(color: colorScheme.outlineVariant),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(12.r),
         borderSide: BorderSide(color: colorScheme.primary, width: 1.5),
       ),
     );

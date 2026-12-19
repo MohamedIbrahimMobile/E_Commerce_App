@@ -1,5 +1,6 @@
+import 'package:e_commerce_app/features/home/home_tab/domain/entities/home_product_entity.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../domain/entities/saved_product_entity.dart';
+
 import '../../domain/use_cases/add_to_wishlist_use_case.dart';
 import '../../domain/use_cases/get_wishlist_use_case.dart';
 import '../../domain/use_cases/remove_from_wishlist_use_case.dart';
@@ -10,32 +11,37 @@ class SavedCubit extends Cubit<SavedState> {
   final AddToWishlistUseCase _addToWishlistUseCase;
   final RemoveFromWishlistUseCase _removeFromWishlistUseCase;
 
-  List<SavedProductEntity> _savedItems = [];
+  List<HomeProductEntity> _savedItems = [];
   final Set<String> _wishlistIds = {};
 
   SavedCubit({
     required GetWishlistUseCase getWishlistUseCase,
     required AddToWishlistUseCase addToWishlistUseCase,
     required RemoveFromWishlistUseCase removeFromWishlistUseCase,
-  })  : _getWishlistUseCase = getWishlistUseCase,
-        _addToWishlistUseCase = addToWishlistUseCase,
-        _removeFromWishlistUseCase = removeFromWishlistUseCase,
-        super(const SavedInitialState());
+  }) : _getWishlistUseCase = getWishlistUseCase,
+       _addToWishlistUseCase = addToWishlistUseCase,
+       _removeFromWishlistUseCase = removeFromWishlistUseCase,
+       super(const SavedInitialState());
 
-  List<SavedProductEntity> get savedItems => List.unmodifiable(_savedItems);
+  List<HomeProductEntity> get savedItems => List.unmodifiable(_savedItems);
+
   Set<String> get wishlistIds => Set.unmodifiable(_wishlistIds);
 
   bool isSaved(String productId) => _wishlistIds.contains(productId);
 
   Future<void> getWishlist() async {
     emit(const SavedLoadingState());
+
     try {
       final items = await _getWishlistUseCase();
+
+      print('Saved Items Length: ${items.length}');
+
       _savedItems = items;
-      _wishlistIds.clear();
-      for (final item in items) {
-        _wishlistIds.add(item.id);
-      }
+      _wishlistIds
+        ..clear()
+        ..addAll(items.map((item) => item.id));
+
       emit(SavedSuccessState(_savedItems));
     } catch (e) {
       emit(SavedErrorState(e.toString()));
@@ -44,15 +50,18 @@ class SavedCubit extends Cubit<SavedState> {
 
   Future<void> addToWishlist(String productId) async {
     _wishlistIds.add(productId);
+
     try {
       await _addToWishlistUseCase(productId);
+
       final items = await _getWishlistUseCase();
+
       _savedItems = items;
-      _wishlistIds.clear();
-      for (final item in items) {
-        _wishlistIds.add(item.id);
-      }
-      emit(SavedActionSuccessState('Added to Saved ❤️', _savedItems));
+      _wishlistIds
+        ..clear()
+        ..addAll(items.map((item) => item.id));
+
+      emit(SavedActionSuccessState('Added to Saved', _savedItems));
     } catch (e) {
       _wishlistIds.remove(productId);
       emit(SavedErrorState(e.toString()));
@@ -62,6 +71,7 @@ class SavedCubit extends Cubit<SavedState> {
   Future<void> removeFromWishlist(String productId) async {
     _wishlistIds.remove(productId);
     _savedItems.removeWhere((item) => item.id == productId);
+
     emit(SavedActionSuccessState('Removed from Saved', List.from(_savedItems)));
 
     try {
@@ -70,15 +80,5 @@ class SavedCubit extends Cubit<SavedState> {
       await getWishlist();
       emit(SavedErrorState(e.toString()));
     }
-  }
-
-  void toggleInBag(String productId) {
-    _savedItems = _savedItems.map((item) {
-      if (item.id == productId) {
-        return item.copyWith(inBag: !item.inBag);
-      }
-      return item;
-    }).toList();
-    emit(SavedSuccessState(_savedItems));
   }
 }

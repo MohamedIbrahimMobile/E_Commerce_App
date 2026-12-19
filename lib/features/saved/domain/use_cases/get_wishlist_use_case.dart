@@ -1,4 +1,4 @@
-import '../entities/saved_product_entity.dart';
+import 'package:e_commerce_app/features/home/home_tab/domain/entities/home_product_entity.dart';
 import '../repositories/saved_repository.dart';
 
 class GetWishlistUseCase {
@@ -6,7 +6,7 @@ class GetWishlistUseCase {
 
   GetWishlistUseCase(this._repository);
 
-  Future<List<SavedProductEntity>> call() {
+  Future<List<HomeProductEntity>> call() {
     return _repository.getWishlist();
   }
 }

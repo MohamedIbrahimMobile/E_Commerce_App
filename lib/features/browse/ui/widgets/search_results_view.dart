@@ -1,4 +1,4 @@
-import 'package:e_commerce_app/features/home/home_tab/ui/widgets/prime_product_card.dart';
+import 'package:e_commerce_app/core/widgets/prime_product_card.dart';
 import 'package:e_commerce_app/features/search/ui/cubit/search_cubit.dart';
 import 'package:e_commerce_app/features/search/ui/cubit/search_state.dart';
 import 'package:flutter/material.dart';

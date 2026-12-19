@@ -59,11 +59,11 @@ class AuthCard extends StatelessWidget {
       color: Theme.of(context).cardColor,
       elevation: 0,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20.r),
         side: BorderSide(color: colorScheme.outlineVariant),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(20),
+        padding: EdgeInsets.all(20.w),
         child: Form(
           key: isRegister ? registerFormKey : loginFormKey,
           child: Column(
@@ -74,7 +74,7 @@ class AuthCard extends StatelessWidget {
                 onChanged: onTabChanged,
               ),
 
-              const SizedBox(height: 20),
+              SizedBox(height: 20.h),
 
               if (isRegister) ...[
                 AuthField(
@@ -84,7 +84,7 @@ class AuthCard extends StatelessWidget {
                   icon: Icons.person_outline_rounded,
                   validator: AppValidators.validateFullName,
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: 16.h),
               ],
 
               AuthField(
@@ -97,7 +97,7 @@ class AuthCard extends StatelessWidget {
               ),
 
               if (isRegister) ...[
-                const SizedBox(height: 16),
+                SizedBox(height: 16.h),
                 AuthField(
                   label: 'MOBILE NUMBER',
                   controller: phoneController,
@@ -108,7 +108,7 @@ class AuthCard extends StatelessWidget {
                 ),
               ],
 
-              const SizedBox(height: 16),
+              SizedBox(height: 16.h),
 
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -130,7 +130,7 @@ class AuthCard extends StatelessWidget {
                 ],
               ),
 
-              const SizedBox(height: 8),
+              SizedBox(height: 10.h),
 
               AuthPasswordField(
                 controller: passwordController,
@@ -141,9 +141,9 @@ class AuthCard extends StatelessWidget {
               ),
 
               if (isRegister) ...[
-                const SizedBox(height: 16),
+                SizedBox(height: 16.h),
                 Text('CONFIRM PASSWORD', style: textTheme.labelSmall),
-                const SizedBox(height: 8),
+                SizedBox(height: 10.h),
                 AuthPasswordField(
                   controller: confirmPasswordController,
                   hint: 'Confirm your password',
@@ -156,10 +156,10 @@ class AuthCard extends StatelessWidget {
                 ),
               ],
 
-              const SizedBox(height: 20),
+              SizedBox(height: 20.h),
 
               SizedBox(
-                height: 48,
+                height: 55.h,
                 child: ElevatedButton(
                   onPressed: isLoading
                       ? null
@@ -168,8 +168,8 @@ class AuthCard extends StatelessWidget {
                       : _login,
                   child: isLoading
                       ? SizedBox(
-                          width: 20,
-                          height: 20,
+                          width: 20.w,
+                          height: 20.h,
                           child: CircularProgressIndicator(
                             strokeWidth: 3,
                             color: colorScheme.primary,
@@ -179,30 +179,30 @@ class AuthCard extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Text(isRegister ? 'Create Account' : 'Sign In'),
-                            const SizedBox(width: 8),
-                            const Icon(Icons.arrow_forward_rounded, size: 18),
+                            SizedBox(width: 8.w),
+                            Icon(Icons.arrow_forward_rounded, size: 18.sp),
                           ],
                         ),
                 ),
               ),
 
-              const SizedBox(height: 20),
+              SizedBox(height: 20.h),
 
               Row(
                 children: [
                   Expanded(child: Divider(color: colorScheme.outlineVariant)),
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    padding: EdgeInsets.symmetric(horizontal: 15.h),
                     child: Text('OR', style: textTheme.labelSmall),
                   ),
                   Expanded(child: Divider(color: colorScheme.outlineVariant)),
                 ],
               ),
 
-              const SizedBox(height: 20),
+              SizedBox(height: 20.h),
 
               SizedBox(
-                height: 48,
+                height: 52.h,
                 child: OutlinedButton(
                   onPressed: () {},
                   style: OutlinedButton.styleFrom(
@@ -210,7 +210,7 @@ class AuthCard extends StatelessWidget {
                     foregroundColor: colorScheme.onSurface,
                     side: BorderSide(color: colorScheme.outlineVariant),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(12.r),
                     ),
                   ),
                   child: Row(
@@ -267,10 +267,10 @@ class AuthTabSwitcher extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
 
     return Container(
-      padding: const EdgeInsets.all(4),
+      padding: EdgeInsets.all(4.w),
       decoration: BoxDecoration(
         color: colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(12.r),
         border: Border.all(color: colorScheme.outlineVariant),
       ),
       child: Row(
@@ -315,12 +315,12 @@ class TabButton extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 10),
+        padding: EdgeInsets.symmetric(vertical: 10.h),
         decoration: BoxDecoration(
           color: isActive
               ? colorScheme.primary.withValues(alpha: 0.12)
               : Colors.transparent,
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(8.r),
         ),
         child: Text(
           label,

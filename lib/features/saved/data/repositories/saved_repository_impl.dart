@@ -1,4 +1,5 @@
-import '../../domain/entities/saved_product_entity.dart';
+import 'package:e_commerce_app/features/home/home_tab/domain/entities/home_product_entity.dart';
+
 import '../../domain/repositories/saved_repository.dart';
 import '../data_sources/saved_remote_data_source.dart';
 
@@ -8,7 +9,7 @@ class SavedRepositoryImpl implements SavedRepository {
   SavedRepositoryImpl(this._remoteDataSource);
 
   @override
-  Future<List<SavedProductEntity>> getWishlist() {
+  Future<List<HomeProductEntity>> getWishlist() {
     return _remoteDataSource.getWishlist();
   }
 

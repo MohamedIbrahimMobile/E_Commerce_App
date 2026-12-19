@@ -23,6 +23,8 @@ class ProfileCubit extends Cubit<ProfileState> {
     try {
       final user = await getProfileUseCase();
 
+      print('Wishlist Count: ${user.wishlistCount}');
+
       emit(state.copyWith(status: ProfileStatus.success, user: user));
     } catch (error) {
       emit(

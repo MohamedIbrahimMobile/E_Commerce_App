@@ -1,4 +1,4 @@
-import '../../domain/entities/saved_product_entity.dart';
+import 'package:e_commerce_app/features/home/home_tab/domain/entities/home_product_entity.dart';
 
 abstract class SavedState {
   const SavedState();
@@ -13,14 +13,14 @@ class SavedLoadingState extends SavedState {
 }
 
 class SavedSuccessState extends SavedState {
-  final List<SavedProductEntity> items;
+  final List<HomeProductEntity> items;
 
   const SavedSuccessState(this.items);
 }
 
 class SavedActionSuccessState extends SavedState {
   final String message;
-  final List<SavedProductEntity> items;
+  final List<HomeProductEntity> items;
 
   const SavedActionSuccessState(this.message, this.items);
 }

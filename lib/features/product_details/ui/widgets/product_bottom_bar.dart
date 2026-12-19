@@ -1,27 +1,40 @@
 import 'package:e_commerce_app/core/utils/app_colors.dart';
 import 'package:e_commerce_app/core/utils/app_styles.dart';
+import 'package:e_commerce_app/core/utils/dialog_utils.dart';
 import 'package:e_commerce_app/features/product_details/domain/entities/product_details_entity.dart';
+import 'package:e_commerce_app/features/saved/ui/cubit/saved_cubit.dart';
+import 'package:e_commerce_app/features/saved/ui/cubit/saved_state.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class ProductBottomBar extends StatelessWidget {
   final ProductDetailsEntity product;
   final int quantity;
-  final bool isFavorite;
-  final VoidCallback onFavoriteTap;
 
   const ProductBottomBar({
     super.key,
     required this.product,
     required this.quantity,
-    required this.isFavorite,
-    required this.onFavoriteTap,
   });
 
   String _formatPrice(double price) {
-    return price.toStringAsFixed(0).replaceAllMapped(
-      RegExp(r'\B(?=(\d{3})+(?!\d))'),
-          (match) => ',',
+    return price
+        .toStringAsFixed(0)
+        .replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (match) => ',');
+  }
+
+  void _confirmRemoveItem(BuildContext context) {
+    DialogUtils.showMessage(
+      context: context,
+      title: 'Remove Saved Item',
+      message: 'Are you sure you want to remove the item from your saved list?',
+      posActionName: 'Remove',
+      isDestructive: true,
+      posAction: () {
+        context.read<SavedCubit>().removeFromWishlist(product.id);
+      },
+      negActionName: 'Cancel',
     );
   }
 
@@ -34,38 +47,46 @@ class ProductBottomBar extends StatelessWidget {
     final isInStock = product.quantity > 0;
 
     return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: 16.w,
-        vertical: 12.h,
-      ),
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
       decoration: BoxDecoration(
         color: colors.surfaceContainerLowest,
         border: Border(
-          top: BorderSide(
-            color: colors.outlineVariant,
-            width: 1.h,
-          ),
+          top: BorderSide(color: colors.outlineVariant, width: 1.h),
         ),
       ),
       child: Row(
         children: [
-          GestureDetector(
-            onTap: onFavoriteTap,
-            child: Container(
-              width: 50.w,
-              height: 50.h,
-              decoration: BoxDecoration(
-                color: colors.surfaceContainerLow,
-                borderRadius: BorderRadius.circular(12.r),
-                border: Border.all(color: colors.outlineVariant),
-              ),
-              child: Icon(
-                isFavorite ? Icons.favorite : Icons.favorite_border,
-                color: isFavorite ? Colors.red : colors.onSurface,
-                size: 22.sp,
-              ),
-            ),
+          BlocBuilder<SavedCubit, SavedState>(
+            builder: (context, state) {
+              final savedCubit = context.watch<SavedCubit>();
+              final isSaved = savedCubit.isSaved(product.id);
+
+              return GestureDetector(
+                onTap: () {
+                  if (isSaved) {
+                    _confirmRemoveItem(context);
+                  } else {
+                    savedCubit.addToWishlist(product.id);
+                  }
+                },
+                child: Container(
+                  width: 50.w,
+                  height: 50.h,
+                  decoration: BoxDecoration(
+                    color: colors.surfaceContainerLow,
+                    borderRadius: BorderRadius.circular(12.r),
+                    border: Border.all(color: colors.outlineVariant),
+                  ),
+                  child: Icon(
+                    isSaved ? Icons.favorite : Icons.favorite_border,
+                    color: isSaved ? Colors.red : colors.onSurface,
+                    size: 22.sp,
+                  ),
+                ),
+              );
+            },
           ),
+
           SizedBox(width: 12.w),
 
           Expanded(
@@ -98,9 +119,7 @@ class ProductBottomBar extends StatelessWidget {
                     const Spacer(),
                     Text(
                       '$quantity  ·  EGP ${_formatPrice(totalPrice)}',
-                      style: AppStyles.price.copyWith(
-                        color: colors.onPrimary,
-                      ),
+                      style: AppStyles.price.copyWith(color: colors.onPrimary),
                     ),
                   ],
                 ),
