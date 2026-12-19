@@ -10,6 +10,7 @@ import 'package:e_commerce_app/features/auth/ui/screens/forgot_password_screen.d
 import 'package:e_commerce_app/features/browse/ui/cubit/browse_cubit.dart';
 import 'package:e_commerce_app/features/home/home_tab/ui/cubit/home_cubit.dart';
 import 'package:e_commerce_app/features/cart/cart_screen.dart';
+import 'package:e_commerce_app/features/cart/ui/cubit/cart_cubit.dart';
 import 'package:e_commerce_app/features/home/home_screen.dart';
 import 'package:e_commerce_app/features/product_details/ui/product_detail_screen.dart';
 import 'package:e_commerce_app/features/profile/ui/cubit/profile_cubit.dart';
@@ -30,18 +31,21 @@ void main() async {
   final authCubit = getIt<AuthCubit>();
   await authCubit.verifyToken();
 
+  final cartCubit = getIt<CartCubit>();
+
   final isLoggedIn = authCubit.state.isAuthenticated;
 
   await authCubit.close();
 
-  runApp(MyApp(isLoggedIn: isLoggedIn, themeCubit: themeCubit));
+  runApp(MyApp(isLoggedIn: isLoggedIn, themeCubit: themeCubit, cartCubit: cartCubit,));
 }
 
 class MyApp extends StatelessWidget {
   final bool isLoggedIn;
   final ThemeCubit themeCubit;
+  final CartCubit cartCubit;
 
-  const MyApp({super.key, required this.isLoggedIn, required this.themeCubit});
+  const MyApp({super.key, required this.isLoggedIn, required this.themeCubit, required this.cartCubit,});
 
   @override
   Widget build(BuildContext context) {
@@ -53,6 +57,7 @@ class MyApp extends StatelessWidget {
         BlocProvider(create: (_) => getIt<BrowseCubit>()),
         BlocProvider(create: (_) => getIt<HomeCubit>()),
         BlocProvider(create: (_) => getIt<SavedCubit>()),
+        BlocProvider.value(value: cartCubit),
       ],
       child: BlocBuilder<ThemeCubit, ThemeState>(
         builder: (context, state) {
