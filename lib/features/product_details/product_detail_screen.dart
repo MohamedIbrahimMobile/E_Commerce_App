@@ -1,4 +1,6 @@
 import 'package:e_commerce_app/core/utils/app_styles.dart';
+import 'package:e_commerce_app/features/cart/ui/cubit/cart_cubit.dart';
+import 'package:e_commerce_app/features/cart/ui/cubit/cart_state.dart';
 import 'package:e_commerce_app/features/saved/ui/cubit/saved_cubit.dart';
 import 'package:e_commerce_app/features/saved/ui/cubit/saved_state.dart';
 import 'package:flutter/material.dart';
@@ -479,31 +481,48 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
             ),
             SizedBox(width: 12.w),
             Expanded(
-              child: Container(
-                height: 49.w,
-                decoration: BoxDecoration(
-                  color: _colors.primary,
-                  borderRadius: BorderRadius.circular(14.w),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      Icons.shopping_bag_outlined,
-                      size: 14.w,
-                      color: _colors.onPrimary,
-                    ),
-                    SizedBox(width: 7.w),
-                    Text(
-                      'Add to Bag · EGP 2,800',
-                      style: _bodyStyle(
-                        12,
-                        weight: FontWeight.w500,
-                        color: _colors.onPrimary,
+              child: BlocBuilder<CartCubit, CartState>(
+                builder: (context, state) {
+                  const demoProductId = 'demo_product_id';
+                  final cartCubit = context.watch<CartCubit>();
+                  final inCart = cartCubit.isInCart(demoProductId);
+
+                  return GestureDetector(
+                    onTap: () {
+                      if (inCart) {
+                        cartCubit.removeFromCart(demoProductId);
+                      } else {
+                        cartCubit.addToCart(demoProductId);
+                      }
+                    },
+                    child: Container(
+                      height: 49.w,
+                      decoration: BoxDecoration(
+                        color: inCart ? _colors.primaryContainer : _colors.primary,
+                        borderRadius: BorderRadius.circular(14.w),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            inCart ? Icons.check_circle_outline : Icons.shopping_bag_outlined,
+                            size: 16.w,
+                            color: inCart ? _colors.onPrimaryContainer : _colors.onPrimary,
+                          ),
+                          SizedBox(width: 7.w),
+                          Text(
+                            inCart ? 'In Bag · EGP 2,800' : 'Add to Bag · EGP 2,800',
+                            style: _bodyStyle(
+                              12,
+                              weight: FontWeight.w600,
+                              color: inCart ? _colors.onPrimaryContainer : _colors.onPrimary,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ],
-                ),
+                  );
+                },
               ),
             ),
           ],

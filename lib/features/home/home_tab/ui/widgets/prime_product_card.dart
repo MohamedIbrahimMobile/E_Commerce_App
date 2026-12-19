@@ -1,5 +1,7 @@
 import 'package:e_commerce_app/core/utils/app_colors.dart';
 import 'package:e_commerce_app/core/utils/app_styles.dart';
+import 'package:e_commerce_app/features/cart/ui/cubit/cart_cubit.dart';
+import 'package:e_commerce_app/features/cart/ui/cubit/cart_state.dart';
 import 'package:e_commerce_app/features/home/home_tab/domain/entities/home_product_entity.dart';
 import 'package:e_commerce_app/features/saved/ui/cubit/saved_cubit.dart';
 import 'package:e_commerce_app/features/saved/ui/cubit/saved_state.dart';
@@ -175,17 +177,33 @@ class PrimeProductCard extends StatelessWidget {
                   ],
                 ),
 
-                ElevatedButton(
-                  onPressed: () {},
-                  style: ElevatedButton.styleFrom(
-                    padding: EdgeInsets.zero,
-                    minimumSize: Size(40.w, 40.h),
-                    backgroundColor: colorScheme.onSecondary,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                  child: const Icon(Icons.add),
+                BlocBuilder<CartCubit, CartState>(
+                  builder: (context, state) {
+                    final cartCubit = context.watch<CartCubit>();
+                    final inCart = cartCubit.isInCart(product.id);
+
+                    return ElevatedButton(
+                      onPressed: () {
+                        if (inCart) {
+                          cartCubit.removeFromCart(product.id);
+                        } else {
+                          cartCubit.addToCart(product.id);
+                        }
+                      },
+                      style: ElevatedButton.styleFrom(
+                        padding: EdgeInsets.zero,
+                        minimumSize: Size(40.w, 40.h),
+                        backgroundColor: inCart ? colorScheme.primary : colorScheme.onSecondary,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                      child: Icon(
+                        inCart ? Icons.check : Icons.add,
+                        color: inCart ? colorScheme.onPrimary : colorScheme.onSurface,
+                      ),
+                    );
+                  },
                 ),
               ],
             ),
