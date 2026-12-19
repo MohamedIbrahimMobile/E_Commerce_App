@@ -36,6 +36,13 @@ import 'package:e_commerce_app/features/search/data/repositories/search_reposito
 import 'package:e_commerce_app/features/search/domain/repositories/search_repository.dart';
 import 'package:e_commerce_app/features/search/domain/use_cases/search_products_use_case.dart';
 import 'package:e_commerce_app/features/search/ui/cubit/search_cubit.dart';
+import 'package:e_commerce_app/features/saved/data/data_sources/saved_remote_data_source.dart';
+import 'package:e_commerce_app/features/saved/data/repositories/saved_repository_impl.dart';
+import 'package:e_commerce_app/features/saved/domain/repositories/saved_repository.dart';
+import 'package:e_commerce_app/features/saved/domain/use_cases/add_to_wishlist_use_case.dart';
+import 'package:e_commerce_app/features/saved/domain/use_cases/get_wishlist_use_case.dart';
+import 'package:e_commerce_app/features/saved/domain/use_cases/remove_from_wishlist_use_case.dart';
+import 'package:e_commerce_app/features/saved/ui/cubit/saved_cubit.dart';
 import 'package:get_it/get_it.dart';
 
 import 'package:e_commerce_app/core/cache/shared_prefs_utils.dart';
@@ -212,6 +219,35 @@ Future<void> configureDependencies() async {
 
   getIt.registerFactory<SearchCubit>(
     () => SearchCubit(getIt<SearchProductsUseCase>()),
+  );
+
+  // Saved / Wishlist
+  getIt.registerLazySingleton<SavedRemoteDataSource>(
+    () => SavedRemoteDataSource(getIt<ApiService>()),
+  );
+
+  getIt.registerLazySingleton<SavedRepository>(
+    () => SavedRepositoryImpl(getIt<SavedRemoteDataSource>()),
+  );
+
+  getIt.registerLazySingleton<GetWishlistUseCase>(
+    () => GetWishlistUseCase(getIt<SavedRepository>()),
+  );
+
+  getIt.registerLazySingleton<AddToWishlistUseCase>(
+    () => AddToWishlistUseCase(getIt<SavedRepository>()),
+  );
+
+  getIt.registerLazySingleton<RemoveFromWishlistUseCase>(
+    () => RemoveFromWishlistUseCase(getIt<SavedRepository>()),
+  );
+
+  getIt.registerLazySingleton<SavedCubit>(
+    () => SavedCubit(
+      getWishlistUseCase: getIt<GetWishlistUseCase>(),
+      addToWishlistUseCase: getIt<AddToWishlistUseCase>(),
+      removeFromWishlistUseCase: getIt<RemoveFromWishlistUseCase>(),
+    ),
   );
 
   // Product Details
