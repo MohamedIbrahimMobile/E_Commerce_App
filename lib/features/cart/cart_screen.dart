@@ -1,6 +1,13 @@
+import 'package:e_commerce_app/core/utils/dialog_utils.dart';
+import 'package:e_commerce_app/core/utils/flutter_toast.dart';
 import 'package:e_commerce_app/core/widgets/custom_app_bar.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'domain/entities/cart_entity.dart';
+import 'domain/entities/cart_item_entity.dart';
+import 'ui/cubit/cart_cubit.dart';
+import 'ui/cubit/cart_state.dart';
 
 class CartScreen extends StatefulWidget {
   const CartScreen({super.key});
@@ -9,98 +16,136 @@ class CartScreen extends StatefulWidget {
   State<CartScreen> createState() => _CartScreenState();
 }
 
-class _BagLine {
-  _BagLine({
-    required this.brand,
-    required this.title,
-    required this.variant,
-    required this.unitPrice,
-    required this.image,
-  });
-
-  final String brand;
-  final String title;
-  final String variant;
-  final int unitPrice;
-  final String image;
-
-  int quantity = 1;
-
-  int get total => unitPrice * quantity;
-}
-
 class _CartScreenState extends State<CartScreen> {
   ColorScheme get _colors => Theme.of(context).colorScheme;
   TextTheme get _textTheme => Theme.of(context).textTheme;
 
   bool isViewDetails = false;
 
-  final List<_BagLine> _lines = [
-    _BagLine(
-      brand: 'NIKE',
-      title: 'Court Low 01',
-      variant: 'EU 42 · Terracotta',
-      unitPrice: 2800,
-      image: '',
-    ),
-    _BagLine(
-      brand: 'SONY',
-      title: 'Studio Buds Pro',
-      variant: 'Matte Silver',
-      unitPrice: 4100,
-      image: '',
-    ),
-    _BagLine(
-      brand: 'ZARA',
-      title: 'Studio Tote',
-      variant: 'Cognac Leather',
-      unitPrice: 2950,
-      image: '',
-    ),
-    _BagLine(
-      brand: 'DYSON',
-      title: 'Opal Desk Lamp',
-      variant: 'Brushed Brass',
-      unitPrice: 2150,
-      image: '',
-    ),
-  ];
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<CartCubit>().getCart();
+    });
+  }
 
-  int get _itemCount => _lines.fold(0, (sum, line) => sum + line.quantity);
-
-  int get _subtotal => _lines.fold(0, (sum, line) => sum + line.total);
+  void _confirmRemoveItem(BuildContext context, CartItemEntity item) {
+    DialogUtils.showMessage(
+      context: context,
+      title: 'Remove Item',
+      message: 'Are you sure you want to remove "${item.title}" from your bag?',
+      posActionName: 'Remove',
+      isDestructive: true,
+      posAction: () {
+        context.read<CartCubit>().removeFromCart(item.productId);
+      },
+      negActionName: 'Cancel',
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: CustomAppBar(title: 'Shopping Bag', isBagScreen: true),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
-        child: _lineList(),
+      body: BlocConsumer<CartCubit, CartState>(
+        listener: (context, state) {
+          if (state is CartActionSuccessState) {
+            ToastMessage.toastMsg(
+              state.message,
+              _colors.primary,
+              _colors.onPrimary,
+            );
+          } else if (state is CartErrorState) {
+            ToastMessage.toastMsg(
+              state.message,
+              _colors.error,
+              _colors.onError,
+            );
+          }
+        },
+        builder: (context, state) {
+          if (state is CartLoadingState) {
+            return const Center(child: CircularProgressIndicator());
+          }
+
+          final cubit = context.read<CartCubit>();
+          final cart = cubit.cart;
+
+          if (cart == null || cart.isEmpty) {
+            return _emptyCartWidget();
+          }
+
+          return RefreshIndicator(
+            onRefresh: () => cubit.getCart(),
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+              child: _lineList(cart.items),
+            ),
+          );
+        },
       ),
-      bottomNavigationBar: _footer(),
+      bottomNavigationBar: BlocBuilder<CartCubit, CartState>(
+        builder: (context, state) {
+          final cart = context.read<CartCubit>().cart;
+          if (cart == null || cart.isEmpty) return const SizedBox.shrink();
+          return _footer(cart);
+        },
+      ),
     );
   }
 
-  Widget _lineList() {
+  Widget _emptyCartWidget() {
+    return Center(
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 24.w),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              Icons.shopping_bag_outlined,
+              size: 80.r,
+              color: _colors.outline,
+            ),
+            SizedBox(height: 16.h),
+            Text(
+              'Your Bag is Empty',
+              style: _textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            SizedBox(height: 8.h),
+            Text(
+              'Explore items and add them to your shopping bag.',
+              textAlign: TextAlign.center,
+              style: _textTheme.bodyMedium?.copyWith(
+                color: _colors.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _lineList(List<CartItemEntity> items) {
     return Column(
       children: [
-        for (var i = 0; i < _lines.length; i++) ...[
+        for (var i = 0; i < items.length; i++) ...[
           if (i > 0) const SizedBox(height: 10),
-          _lineCard(i),
+          _lineCard(items[i]),
         ],
       ],
     );
   }
 
-  Widget _lineCard(int index) {
-    final line = _lines[index];
-
+  Widget _lineCard(CartItemEntity line) {
     return Container(
-      height: 116,
+      height: 116.h,
       decoration: BoxDecoration(
         color: _colors.surfaceContainer,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(16.r),
         border: Border.all(color: _colors.outlineVariant),
       ),
       child: Stack(
@@ -111,11 +156,18 @@ class _CartScreenState extends State<CartScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(14),
-                  child: SizedBox(
-                    width: 80,
-                    height: 80,
-                    child: Image.asset(line.image, fit: BoxFit.cover),
+                  borderRadius: BorderRadius.circular(14.r),
+                  child: Image.network(
+                    line.imageCover,
+                    width: 80.w,
+                    height: 80.h,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) => Container(
+                      width: 80.w,
+                      height: 80.h,
+                      color: _colors.surfaceContainerHighest,
+                      child: Icon(Icons.broken_image, color: _colors.outline),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -126,33 +178,33 @@ class _CartScreenState extends State<CartScreen> {
                       Padding(
                         padding: const EdgeInsets.only(top: 1),
                         child: Text(
-                          line.brand,
+                          line.brandName.toUpperCase(),
                           style: _textTheme.labelSmall?.copyWith(
                             color: _colors.primary,
                             fontWeight: FontWeight.w600,
                           ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                       const SizedBox(height: 3),
-                      Text(line.title, style: _textTheme.titleSmall),
-                      const SizedBox(height: 3),
                       Text(
-                        line.variant,
-                        style: _textTheme.bodySmall?.copyWith(
-                          color: _colors.onSurfaceVariant,
-                        ),
+                        line.title,
+                        style: _textTheme.titleSmall,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                       const Spacer(),
                       Row(
                         children: [
                           Text(
-                            _money(line.total),
+                            _money(line.totalPrice),
                             style: _textTheme.bodyMedium?.copyWith(
                               fontWeight: FontWeight.w600,
                             ),
                           ),
                           const Spacer(),
-                          _quantityStepper(index),
+                          _quantityStepper(line),
                         ],
                       ),
                     ],
@@ -161,56 +213,56 @@ class _CartScreenState extends State<CartScreen> {
               ],
             ),
           ),
-          Positioned(top: 12, right: 12, child: _removeButton(index)),
+          Positioned(top: 12, right: 12, child: _removeButton(line)),
         ],
       ),
     );
   }
 
-  Widget _removeButton(int index) {
+  Widget _removeButton(CartItemEntity line) {
     return GestureDetector(
-      onTap: () => setState(() => _lines.removeAt(index)),
+      onTap: () => _confirmRemoveItem(context, line),
       child: Container(
-        width: 28,
-        height: 28,
+        width: 28.w,
+        height: 28.h,
         decoration: BoxDecoration(
           color: _colors.surfaceContainerLow,
           shape: BoxShape.circle,
         ),
-        child: Icon(Icons.close, size: 9, color: _colors.onSurface),
+        child: Icon(Icons.close, size: 12.r, color: _colors.onSurface),
       ),
     );
   }
 
-  Widget _quantityStepper(int index) {
-    final line = _lines[index];
+  Widget _quantityStepper(CartItemEntity line) {
+    final cubit = context.read<CartCubit>();
 
     return Container(
-      width: 78,
-      height: 28,
+      width: 84.w,
+      height: 28.h,
       decoration: BoxDecoration(
         color: _colors.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(14.r),
         border: Border.all(color: _colors.outlineVariant),
       ),
       child: Row(
         children: [
           _stepButton(Icons.remove, () {
-            if (line.quantity > 1) {
-              setState(() => line.quantity--);
-            }
+            cubit.updateQuantity(line.productId, line.count - 1);
           }),
           Expanded(
             child: Center(
               child: Text(
-                '${line.quantity}',
+                '${line.count}',
                 style: _textTheme.labelMedium?.copyWith(
                   fontWeight: FontWeight.w600,
                 ),
               ),
             ),
           ),
-          _stepButton(Icons.add, () => setState(() => line.quantity++)),
+          _stepButton(Icons.add, () {
+            cubit.updateQuantity(line.productId, line.count + 1);
+          }),
         ],
       ),
     );
@@ -221,14 +273,14 @@ class _CartScreenState extends State<CartScreen> {
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: SizedBox(
-        width: 33,
-        height: 28,
-        child: Icon(icon, size: 10, color: _colors.onSurface),
+        width: 28.w,
+        height: 28.h,
+        child: Icon(icon, size: 12.r, color: _colors.onSurface),
       ),
     );
   }
 
-  Widget _summarySheet() {
+  Widget _summarySheet(CartEntity cart) {
     return Visibility(
       visible: isViewDetails,
       child: Container(
@@ -238,7 +290,7 @@ class _CartScreenState extends State<CartScreen> {
           children: [
             _promoPanel(),
             const SizedBox(height: 14),
-            _paymentPanel(),
+            _paymentPanel(cart),
           ],
         ),
       ),
@@ -251,7 +303,7 @@ class _CartScreenState extends State<CartScreen> {
       padding: padding,
       decoration: BoxDecoration(
         color: _colors.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(16.r),
         border: Border.all(color: _colors.outlineVariant),
       ),
       child: child,
@@ -260,7 +312,7 @@ class _CartScreenState extends State<CartScreen> {
 
   Widget _promoPanel() {
     return _panel(
-      height: 88,
+      height: 88.h,
       padding: const EdgeInsets.fromLTRB(13, 13, 13, 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -276,7 +328,7 @@ class _CartScreenState extends State<CartScreen> {
                     alignment: Alignment.centerLeft,
                     decoration: BoxDecoration(
                       color: Theme.of(context).cardColor,
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(14.r),
                     ),
                     child: Text(
                       'Enter code (e.g. PRIME10)',
@@ -288,12 +340,12 @@ class _CartScreenState extends State<CartScreen> {
                 ),
                 const SizedBox(width: 8),
                 Container(
-                  width: 67,
-                  height: 40,
+                  width: 67.w,
+                  height: 40.h,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: _colors.primaryContainer,
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(14.r),
                   ),
                   child: Text(
                     'Apply',
@@ -313,10 +365,10 @@ class _CartScreenState extends State<CartScreen> {
 
   Widget _sectionLabel(String label) {
     return SizedBox(
-      height: 15,
+      height: 15.h,
       child: Row(
         children: [
-          Icon(Icons.local_offer_outlined, size: 15, color: _colors.primary),
+          Icon(Icons.local_offer_outlined, size: 15.r, color: _colors.primary),
           const SizedBox(width: 7),
           Text(
             label,
@@ -330,7 +382,7 @@ class _CartScreenState extends State<CartScreen> {
     );
   }
 
-  Widget _paymentPanel() {
+  Widget _paymentPanel(CartEntity cart) {
     return _panel(
       padding: const EdgeInsets.fromLTRB(13, 15, 13, 13),
       child: Column(
@@ -343,7 +395,7 @@ class _CartScreenState extends State<CartScreen> {
               Padding(
                 padding: const EdgeInsets.only(top: 2),
                 child: Text(
-                  '$_itemCount ITEMS',
+                  '${cart.numOfCartItems} ITEMS',
                   style: _textTheme.labelSmall?.copyWith(
                     color: _colors.onSurfaceVariant,
                   ),
@@ -354,7 +406,7 @@ class _CartScreenState extends State<CartScreen> {
           const SizedBox(height: 9),
           _hairline(),
           const SizedBox(height: 12),
-          _infoRow('Items Subtotal', _money(_subtotal)),
+          _infoRow('Items Subtotal', _money(cart.totalCartPrice)),
           const SizedBox(height: 9),
           _infoRow('Delivery', 'FREE', color: _colors.primary),
           const SizedBox(height: 9),
@@ -410,12 +462,12 @@ class _CartScreenState extends State<CartScreen> {
 
   Widget _paymentBadge(String label) {
     return Container(
-      height: 22,
+      height: 22.h,
       padding: const EdgeInsets.symmetric(horizontal: 10),
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(6.r),
       ),
       child: Text(
         label,
@@ -424,7 +476,7 @@ class _CartScreenState extends State<CartScreen> {
     );
   }
 
-  Widget _footer() {
+  Widget _footer(CartEntity cart) {
     return Container(
       decoration: BoxDecoration(
         color: _colors.surfaceContainer,
@@ -435,11 +487,11 @@ class _CartScreenState extends State<CartScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _summarySheet(),
+            _summarySheet(cart),
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 20.w),
               child: Row(
-                children: [_promoDetailsLink(), const Spacer(), _orderTotal()],
+                children: [_promoDetailsLink(), const Spacer(), _orderTotal(cart)],
               ),
             ),
             const SizedBox(height: 14),
@@ -454,8 +506,8 @@ class _CartScreenState extends State<CartScreen> {
     return Row(
       children: [
         Container(
-          width: 32,
-          height: 32,
+          width: 32.w,
+          height: 32.h,
           decoration: BoxDecoration(
             color: _colors.surfaceContainerLow,
             shape: BoxShape.circle,
@@ -463,7 +515,7 @@ class _CartScreenState extends State<CartScreen> {
           ),
           child: Icon(
             Icons.local_offer_outlined,
-            size: 14,
+            size: 14.r,
             color: _colors.primary,
           ),
         ),
@@ -485,7 +537,7 @@ class _CartScreenState extends State<CartScreen> {
                 isViewDetails
                     ? Icons.keyboard_arrow_down
                     : Icons.keyboard_arrow_up,
-                size: 14,
+                size: 14.r,
                 color: _colors.primary,
               ),
             ],
@@ -495,7 +547,7 @@ class _CartScreenState extends State<CartScreen> {
     );
   }
 
-  Widget _orderTotal() {
+  Widget _orderTotal(CartEntity cart) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
@@ -507,7 +559,7 @@ class _CartScreenState extends State<CartScreen> {
         ),
         const SizedBox(height: 3),
         Text(
-          _money(_subtotal),
+          _money(cart.totalCartPrice),
           style: _textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
         ),
       ],
@@ -516,17 +568,17 @@ class _CartScreenState extends State<CartScreen> {
 
   Widget _checkoutButton() {
     return Container(
-      height: 48,
+      height: 48.h,
       margin: EdgeInsets.fromLTRB(20.w, 0, 20.w, 10.h),
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: _colors.primary,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(12.r),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.lock_outline, size: 15, color: _colors.onPrimary),
+          Icon(Icons.lock_outline, size: 15.r, color: _colors.onPrimary),
           const SizedBox(width: 8),
           Text(
             'Proceed to Checkout',
@@ -537,8 +589,8 @@ class _CartScreenState extends State<CartScreen> {
     );
   }
 
-  static String _money(int amount) {
-    final digits = amount.toString();
+  static String _money(double amount) {
+    final digits = amount.toStringAsFixed(0);
     final buffer = StringBuffer('EGP ');
 
     for (var i = 0; i < digits.length; i++) {

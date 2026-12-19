@@ -38,6 +38,15 @@ import 'package:e_commerce_app/features/saved/domain/use_cases/add_to_wishlist_u
 import 'package:e_commerce_app/features/saved/domain/use_cases/get_wishlist_use_case.dart';
 import 'package:e_commerce_app/features/saved/domain/use_cases/remove_from_wishlist_use_case.dart';
 import 'package:e_commerce_app/features/saved/ui/cubit/saved_cubit.dart';
+import 'package:e_commerce_app/features/cart/data/data_sources/cart_remote_data_source.dart';
+import 'package:e_commerce_app/features/cart/data/repositories/cart_repository_impl.dart';
+import 'package:e_commerce_app/features/cart/domain/repositories/cart_repository.dart';
+import 'package:e_commerce_app/features/cart/domain/use_cases/add_to_cart_use_case.dart';
+import 'package:e_commerce_app/features/cart/domain/use_cases/clear_cart_use_case.dart';
+import 'package:e_commerce_app/features/cart/domain/use_cases/get_cart_use_case.dart';
+import 'package:e_commerce_app/features/cart/domain/use_cases/remove_from_cart_use_case.dart';
+import 'package:e_commerce_app/features/cart/domain/use_cases/update_cart_quantity_use_case.dart';
+import 'package:e_commerce_app/features/cart/ui/cubit/cart_cubit.dart';
 import 'package:get_it/get_it.dart';
 
 import 'package:e_commerce_app/core/cache/shared_prefs_utils.dart';
@@ -243,6 +252,45 @@ Future<void> configureDependencies() async {
       getWishlistUseCase: getIt<GetWishlistUseCase>(),
       addToWishlistUseCase: getIt<AddToWishlistUseCase>(),
       removeFromWishlistUseCase: getIt<RemoveFromWishlistUseCase>(),
+    ),
+  );
+
+  // Cart
+  getIt.registerLazySingleton<CartRemoteDataSource>(
+    () => CartRemoteDataSource(getIt<ApiService>()),
+  );
+
+  getIt.registerLazySingleton<CartRepository>(
+    () => CartRepositoryImpl(getIt<CartRemoteDataSource>()),
+  );
+
+  getIt.registerLazySingleton<GetCartUseCase>(
+    () => GetCartUseCase(getIt<CartRepository>()),
+  );
+
+  getIt.registerLazySingleton<AddToCartUseCase>(
+    () => AddToCartUseCase(getIt<CartRepository>()),
+  );
+
+  getIt.registerLazySingleton<UpdateCartQuantityUseCase>(
+    () => UpdateCartQuantityUseCase(getIt<CartRepository>()),
+  );
+
+  getIt.registerLazySingleton<RemoveFromCartUseCase>(
+    () => RemoveFromCartUseCase(getIt<CartRepository>()),
+  );
+
+  getIt.registerLazySingleton<ClearCartUseCase>(
+    () => ClearCartUseCase(getIt<CartRepository>()),
+  );
+
+  getIt.registerLazySingleton<CartCubit>(
+    () => CartCubit(
+      getCartUseCase: getIt<GetCartUseCase>(),
+      addToCartUseCase: getIt<AddToCartUseCase>(),
+      updateCartQuantityUseCase: getIt<UpdateCartQuantityUseCase>(),
+      removeFromCartUseCase: getIt<RemoveFromCartUseCase>(),
+      clearCartUseCase: getIt<ClearCartUseCase>(),
     ),
   );
 }

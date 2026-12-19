@@ -25,4 +25,7 @@ class ApiEndpoints {
 
   // Wishlist / Saved
   static const String wishlist = 'wishlist';
+
+  // Cart
+  static const String cart = 'cart';
 }
