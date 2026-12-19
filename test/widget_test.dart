@@ -1,5 +1,6 @@
 import 'package:e_commerce_app/core/di/di.dart';
 import 'package:e_commerce_app/features/browse/ui/cubit/browse_cubit.dart';
+import 'package:e_commerce_app/features/cart/ui/cubit/cart_cubit.dart';
 import 'package:e_commerce_app/features/home/home_tab/ui/cubit/home_cubit.dart';
 import 'package:e_commerce_app/features/saved/ui/cubit/saved_cubit.dart';
 import 'package:flutter/material.dart';
@@ -15,12 +16,14 @@ void main() {
     final browseCubit = getIt<BrowseCubit>();
     final homeCubit = getIt<HomeCubit>();
     final savedCubit = getIt<SavedCubit>();
+    final cartCubit = getIt<CartCubit>();
 
     await tester.pumpWidget(
       MyApp(
         browseCubit: browseCubit,
         homeCubit: homeCubit,
         savedCubit: savedCubit,
+        cartCubit: cartCubit,
         isLoggedIn: false,
       ),
     );

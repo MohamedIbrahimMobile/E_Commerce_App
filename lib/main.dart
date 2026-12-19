@@ -10,6 +10,7 @@ import 'package:e_commerce_app/features/auth/ui/screens/forgot_password_screen.d
 import 'package:e_commerce_app/features/browse/ui/cubit/browse_cubit.dart';
 import 'package:e_commerce_app/features/home/home_tab/ui/cubit/home_cubit.dart';
 import 'package:e_commerce_app/features/cart/cart_screen.dart';
+import 'package:e_commerce_app/features/cart/ui/cubit/cart_cubit.dart';
 import 'package:e_commerce_app/features/home/home_screen.dart';
 import 'package:e_commerce_app/features/product_details/ui/product_detail_screen.dart';
 import 'package:e_commerce_app/features/profile/ui/cubit/profile_cubit.dart';
@@ -35,9 +36,11 @@ void main() async {
   final browseCubit = getIt<BrowseCubit>()..getBrowseData();
   final homeCubit = getIt<HomeCubit>()..getHomeProducts();
   final savedCubit = getIt<SavedCubit>();
+  final cartCubit = getIt<CartCubit>();
 
   if (isLoggedIn) {
     savedCubit.getWishlist();
+    cartCubit.getCart();
   }
 
   runApp(
@@ -46,6 +49,7 @@ void main() async {
       browseCubit: browseCubit,
       homeCubit: homeCubit,
       savedCubit: savedCubit,
+      cartCubit: cartCubit,
     ),
   );
 }
@@ -55,6 +59,7 @@ class MyApp extends StatelessWidget {
   final BrowseCubit browseCubit;
   final HomeCubit homeCubit;
   final SavedCubit savedCubit;
+  final CartCubit cartCubit;
 
   const MyApp({
     super.key,
@@ -62,6 +67,7 @@ class MyApp extends StatelessWidget {
     required this.browseCubit,
     required this.homeCubit,
     required this.savedCubit,
+    required this.cartCubit,
   });
 
   @override
@@ -74,6 +80,7 @@ class MyApp extends StatelessWidget {
         BlocProvider.value(value: browseCubit),
         BlocProvider.value(value: homeCubit),
         BlocProvider.value(value: savedCubit),
+        BlocProvider.value(value: cartCubit),
       ],
       child: BlocBuilder<ThemeCubit, ThemeState>(
         builder: (context, state) {
