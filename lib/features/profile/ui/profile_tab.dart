@@ -5,6 +5,7 @@ import 'package:e_commerce_app/core/utils/dialog_utils.dart';
 import 'package:e_commerce_app/features/auth/ui/cubit/auth_cubit.dart';
 import 'package:e_commerce_app/features/profile/ui/cubit/profile_cubit.dart';
 import 'package:e_commerce_app/features/profile/ui/cubit/profile_state.dart';
+import 'package:e_commerce_app/features/profile/ui/widgets/change_password_bottom_sheet.dart';
 import 'package:e_commerce_app/features/profile/ui/widgets/edit_profile_bottom_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -184,21 +185,33 @@ class _ProfileTabState extends State<ProfileTab> {
 
             SizedBox(height: 24.h),
 
-            // Shopping & Delivery
-            Text('Shopping & Delivery', style: _textTheme.labelSmall),
+            Text('My Account', style: _textTheme.labelSmall),
             SizedBox(height: 10.h),
 
             Card(
               child: Column(
                 children: [
                   ListTile(
-                    leading: Icon(
-                      Icons.inventory_2_outlined,
-                      color: _colors.primary,
-                      fontWeight: FontWeight.bold,
+                    leading: const Icon(Icons.lock_outline),
+                    title: Text(
+                      'Change Password',
+                      style: _textTheme.labelLarge,
                     ),
-                    title: Text('My Orders', style: _textTheme.labelLarge),
                     trailing: Icon(Icons.arrow_forward_ios, size: 12.sp),
+                    onTap: () {
+                      showModalBottomSheet(
+                        context: context,
+                        isScrollControlled: true,
+                        useSafeArea: true,
+                        backgroundColor: _colors.surface,
+                        shape: const RoundedRectangleBorder(
+                          borderRadius: BorderRadius.vertical(
+                            top: Radius.circular(24),
+                          ),
+                        ),
+                        builder: (_) => const ChangePasswordBottomSheet(),
+                      );
+                    },
                   ),
                   const Divider(height: 1),
                   ListTile(
@@ -232,8 +245,7 @@ class _ProfileTabState extends State<ProfileTab> {
 
             SizedBox(height: 24.h),
 
-            // Preferences
-            Text('Preferences', style: _textTheme.labelSmall),
+            Text('Appearance', style: _textTheme.labelSmall),
             SizedBox(height: 10.h),
 
             Card(
@@ -252,6 +264,8 @@ class _ProfileTabState extends State<ProfileTab> {
                 trackOutlineColor: WidgetStatePropertyAll(_colors.surface),
               ),
             ),
+
+            SizedBox(height: 30.h),
 
             ElevatedButton(
               onPressed: _showSignOutDialog,

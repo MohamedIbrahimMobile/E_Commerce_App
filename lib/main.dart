@@ -11,6 +11,7 @@ import 'package:e_commerce_app/features/browse/ui/cubit/browse_cubit.dart';
 import 'package:e_commerce_app/features/home/home_tab/ui/cubit/home_cubit.dart';
 import 'package:e_commerce_app/features/cart/cart_screen.dart';
 import 'package:e_commerce_app/features/home/home_screen.dart';
+import 'package:e_commerce_app/features/product_details/ui/product_detail_screen.dart';
 import 'package:e_commerce_app/features/profile/ui/cubit/profile_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -82,6 +83,11 @@ class MyApp extends StatelessWidget {
                       const ForgotPasswordScreen(),
                   AppRoutes.homeRoute: (context) => const HomeScreen(),
                   AppRoutes.cartRoute: (context) => const CartScreen(),
+                  AppRoutes.productDetailsRoute: (context) {
+                    final productId =
+                        ModalRoute.of(context)!.settings.arguments as String;
+                    return ProductDetailScreen(productId: productId);
+                  },
                 },
                 theme: AppTheme.lightTheme,
                 darkTheme: AppTheme.darkTheme,
