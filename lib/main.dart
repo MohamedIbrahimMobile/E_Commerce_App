@@ -9,7 +9,7 @@ import 'package:e_commerce_app/features/auth/ui/screens/auth_screen.dart';
 import 'package:e_commerce_app/features/auth/ui/screens/forgot_password_screen.dart';
 import 'package:e_commerce_app/features/browse/ui/cubit/browse_cubit.dart';
 import 'package:e_commerce_app/features/home/home_tab/ui/cubit/home_cubit.dart';
-import 'package:e_commerce_app/features/cart/cart_screen.dart';
+import 'package:e_commerce_app/features/cart/ui/cart_screen.dart';
 import 'package:e_commerce_app/features/cart/ui/cubit/cart_cubit.dart';
 import 'package:e_commerce_app/features/home/home_screen.dart';
 import 'package:e_commerce_app/features/product_details/ui/product_detail_screen.dart';
@@ -31,33 +31,38 @@ void main() async {
   final authCubit = getIt<AuthCubit>();
   await authCubit.verifyToken();
 
-  final cartCubit = getIt<CartCubit>();
-
-  final isLoggedIn = authCubit.state.isAuthenticated;
-
-  await authCubit.close();
-
-  runApp(MyApp(isLoggedIn: isLoggedIn, themeCubit: themeCubit, cartCubit: cartCubit,));
+  runApp(
+    MyApp(
+      isLoggedIn: authCubit.state.isAuthenticated,
+      themeCubit: themeCubit,
+      authCubit: authCubit,
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
   final bool isLoggedIn;
   final ThemeCubit themeCubit;
-  final CartCubit cartCubit;
+  final AuthCubit authCubit;
 
-  const MyApp({super.key, required this.isLoggedIn, required this.themeCubit, required this.cartCubit,});
+  const MyApp({
+    super.key,
+    required this.isLoggedIn,
+    required this.themeCubit,
+    required this.authCubit,
+  });
 
   @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
         BlocProvider.value(value: themeCubit),
-        BlocProvider(create: (_) => getIt<AuthCubit>()),
+        BlocProvider.value(value: authCubit),
         BlocProvider(create: (_) => getIt<ProfileCubit>()),
         BlocProvider(create: (_) => getIt<BrowseCubit>()),
         BlocProvider(create: (_) => getIt<HomeCubit>()),
         BlocProvider(create: (_) => getIt<SavedCubit>()),
-        BlocProvider.value(value: cartCubit),
+        BlocProvider.value(value: getIt<CartCubit>()),
       ],
       child: BlocBuilder<ThemeCubit, ThemeState>(
         builder: (context, state) {

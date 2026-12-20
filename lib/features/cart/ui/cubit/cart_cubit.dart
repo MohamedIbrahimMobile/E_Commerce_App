@@ -22,12 +22,12 @@ class CartCubit extends Cubit<CartState> {
     required UpdateCartQuantityUseCase updateCartQuantityUseCase,
     required RemoveFromCartUseCase removeFromCartUseCase,
     required ClearCartUseCase clearCartUseCase,
-  })  : _getCartUseCase = getCartUseCase,
-        _addToCartUseCase = addToCartUseCase,
-        _updateCartQuantityUseCase = updateCartQuantityUseCase,
-        _removeFromCartUseCase = removeFromCartUseCase,
-        _clearCartUseCase = clearCartUseCase,
-        super(const CartInitialState());
+  }) : _getCartUseCase = getCartUseCase,
+       _addToCartUseCase = addToCartUseCase,
+       _updateCartQuantityUseCase = updateCartQuantityUseCase,
+       _removeFromCartUseCase = removeFromCartUseCase,
+       _clearCartUseCase = clearCartUseCase,
+       super(const CartInitialState());
 
   CartEntity? get cart => _cart;
   int get itemCount => _cart?.numOfCartItems ?? 0;
@@ -47,20 +47,43 @@ class CartCubit extends Cubit<CartState> {
     }
   }
 
-  Future<void> addToCart(String productId) async {
+  Future<void> addToCart(String productId, {int quantity = 1}) async {
+    if (quantity < 1) return;
+
     try {
-      _cart = await _addToCartUseCase(productId);
-      emit(CartActionSuccessState('Added to Bag 🛍️', _cart!));
+      final index =
+          _cart?.items.indexWhere((item) => item.productId == productId) ?? -1;
+
+      if (index != -1) {
+        // Product already exists in cart.
+        final currentCount = _cart!.items[index].count;
+
+        _cart = await _updateCartQuantityUseCase(
+          productId,
+          currentCount + quantity,
+        );
+      } else {
+        // Add new product.
+        await _addToCartUseCase(productId);
+
+        // Set selected quantity if greater than one.
+        if (quantity > 1) {
+          _cart = await _updateCartQuantityUseCase(productId, quantity);
+        }
+      }
+
+      // Refresh cart to get complete product details.
+      _cart = await _getCartUseCase();
+
+      emit(CartActionSuccessState('Added to Bag', _cart!));
     } catch (e) {
       emit(CartErrorState(e.toString()));
     }
   }
 
   Future<void> updateQuantity(String productId, int count) async {
-    if (count <= 0) {
-      await removeFromCart(productId);
-      return;
-    }
+    if (count < 1) return;
+
     try {
       _cart = await _updateCartQuantityUseCase(productId, count);
       emit(CartSuccessState(_cart!));
@@ -86,5 +109,10 @@ class CartCubit extends Cubit<CartState> {
     } catch (e) {
       emit(CartErrorState(e.toString()));
     }
+  }
+
+  void resetCart() {
+    _cart = null;
+    emit(const CartInitialState());
   }
 }

@@ -1,5 +1,5 @@
 import 'package:e_commerce_app/core/utils/app_routes.dart';
-import 'package:e_commerce_app/core/utils/flutter_toast.dart';
+import 'package:e_commerce_app/core/utils/toast_message.dart';
 import 'package:e_commerce_app/core/utils/validators.dart';
 import 'package:e_commerce_app/features/auth/ui/cubit/auth_cubit.dart';
 import 'package:e_commerce_app/features/auth/ui/cubit/auth_state.dart';

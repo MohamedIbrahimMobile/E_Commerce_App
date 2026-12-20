@@ -1,4 +1,3 @@
-import 'package:e_commerce_app/core/utils/app_assets.dart';
 import 'package:e_commerce_app/core/utils/app_routes.dart';
 import 'package:e_commerce_app/core/utils/validators.dart';
 import 'package:e_commerce_app/features/auth/ui/cubit/auth_cubit.dart';
@@ -13,10 +12,12 @@ class AuthCard extends StatelessWidget {
     required this.selectedTabIndex,
     required this.onTabChanged,
     required this.nameController,
-    required this.emailController,
+    required this.registerEmailController,
     required this.phoneController,
-    required this.passwordController,
+    required this.registerPasswordController,
     required this.confirmPasswordController,
+    required this.loginEmailController,
+    required this.loginPasswordController,
     required this.obscurePassword,
     required this.obscureConfirmPassword,
     required this.onTogglePassword,
@@ -30,11 +31,16 @@ class AuthCard extends StatelessWidget {
   final int selectedTabIndex;
   final ValueChanged<int> onTabChanged;
 
+  // Register Controllers
   final TextEditingController nameController;
-  final TextEditingController emailController;
+  final TextEditingController registerEmailController;
   final TextEditingController phoneController;
-  final TextEditingController passwordController;
+  final TextEditingController registerPasswordController;
   final TextEditingController confirmPasswordController;
+
+  // Login Controllers
+  final TextEditingController loginEmailController;
+  final TextEditingController loginPasswordController;
 
   final bool obscurePassword;
   final bool obscureConfirmPassword;
@@ -54,6 +60,14 @@ class AuthCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+
+    final emailController = isRegister
+        ? registerEmailController
+        : loginEmailController;
+
+    final passwordController = isRegister
+        ? registerPasswordController
+        : loginPasswordController;
 
     return Card(
       color: Theme.of(context).cardColor,
@@ -151,7 +165,7 @@ class AuthCard extends StatelessWidget {
                   onToggle: onToggleConfirmPassword,
                   validator: (val) => AppValidators.validateConfirmPassword(
                     val,
-                    passwordController.text,
+                    registerPasswordController.text,
                   ),
                 ),
               ],
@@ -185,44 +199,6 @@ class AuthCard extends StatelessWidget {
                         ),
                 ),
               ),
-
-              SizedBox(height: 20.h),
-
-              Row(
-                children: [
-                  Expanded(child: Divider(color: colorScheme.outlineVariant)),
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 15.h),
-                    child: Text('OR', style: textTheme.labelSmall),
-                  ),
-                  Expanded(child: Divider(color: colorScheme.outlineVariant)),
-                ],
-              ),
-
-              SizedBox(height: 20.h),
-
-              SizedBox(
-                height: 52.h,
-                child: OutlinedButton(
-                  onPressed: () {},
-                  style: OutlinedButton.styleFrom(
-                    backgroundColor: colorScheme.surfaceContainerLow,
-                    foregroundColor: colorScheme.onSurface,
-                    side: BorderSide(color: colorScheme.outlineVariant),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12.r),
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Image.asset(AppAssets.googleLogo),
-                      SizedBox(width: 15.w),
-                      Text('Continue with Google', style: textTheme.titleSmall),
-                    ],
-                  ),
-                ),
-              ),
             ],
           ),
         ),
@@ -234,8 +210,8 @@ class AuthCard extends StatelessWidget {
     if (registerFormKey.currentState?.validate() ?? false) {
       auth.signUp(
         name: nameController.text.trim(),
-        email: emailController.text.trim(),
-        password: passwordController.text,
+        email: registerEmailController.text.trim(),
+        password: registerPasswordController.text,
         rePassword: confirmPasswordController.text,
         phone: phoneController.text.trim(),
       );
@@ -245,8 +221,8 @@ class AuthCard extends StatelessWidget {
   void _login() {
     if (loginFormKey.currentState?.validate() ?? false) {
       auth.signIn(
-        email: emailController.text.trim(),
-        password: passwordController.text,
+        email: loginEmailController.text.trim(),
+        password: loginPasswordController.text,
       );
     }
   }

@@ -12,10 +12,6 @@ class ProductDetailsRemoteDataSource {
       endpoint: '${ApiEndpoints.products}/$productId',
     );
 
-    print('Request URL: ${response.requestOptions.uri}');
-    print('Product ID: $productId');
-    print('Response Data Type: ${response.data['data'].runtimeType}');
-
     final data = response.data['data'];
 
     if (data is! Map<String, dynamic>) {

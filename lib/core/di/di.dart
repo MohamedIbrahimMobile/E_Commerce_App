@@ -79,58 +79,6 @@ Future<void> configureDependencies() async {
     () => ApiService(getIt<SharedPrefsUtils>()),
   );
 
-  // Auth
-  getIt.registerLazySingleton<AuthRemoteDataSource>(
-    () => AuthRemoteDataSource(getIt<ApiService>()),
-  );
-
-  getIt.registerLazySingleton<AuthRepository>(
-    () => AuthRepositoryImpl(
-      getIt<AuthRemoteDataSource>(),
-      getIt<SharedPrefsUtils>(),
-    ),
-  );
-
-  getIt.registerLazySingleton<SignUpUseCase>(
-    () => SignUpUseCase(getIt<AuthRepository>()),
-  );
-
-  getIt.registerLazySingleton<SignInUseCase>(
-    () => SignInUseCase(getIt<AuthRepository>()),
-  );
-
-  getIt.registerLazySingleton<ForgotPasswordUseCase>(
-    () => ForgotPasswordUseCase(getIt<AuthRepository>()),
-  );
-
-  getIt.registerLazySingleton<VerifyResetCodeUseCase>(
-    () => VerifyResetCodeUseCase(getIt<AuthRepository>()),
-  );
-
-  getIt.registerLazySingleton<ResetPasswordUseCase>(
-    () => ResetPasswordUseCase(getIt<AuthRepository>()),
-  );
-
-  getIt.registerLazySingleton<VerifyTokenUseCase>(
-    () => VerifyTokenUseCase(getIt<AuthRepository>()),
-  );
-
-  getIt.registerLazySingleton<SignOutUseCase>(
-    () => SignOutUseCase(getIt<AuthRepository>()),
-  );
-
-  getIt.registerFactory<AuthCubit>(
-    () => AuthCubit(
-      signUpUseCase: getIt(),
-      signInUseCase: getIt(),
-      forgotPasswordUseCase: getIt(),
-      verifyResetCodeUseCase: getIt(),
-      resetPasswordUseCase: getIt(),
-      verifyTokenUseCase: getIt(),
-      signOutUseCase: getIt(),
-    ),
-  );
-
   // Profile
   getIt.registerLazySingleton<ProfileRemoteDataSource>(
     () => ProfileRemoteDataSource(getIt<ApiService>()),
@@ -319,6 +267,59 @@ Future<void> configureDependencies() async {
   getIt.registerFactory<ProductDetailsCubit>(
     () => ProductDetailsCubit(
       getProductDetailsUseCase: getIt<GetProductDetailsUseCase>(),
+    ),
+  );
+
+  // Auth
+  getIt.registerLazySingleton<AuthRemoteDataSource>(
+    () => AuthRemoteDataSource(getIt<ApiService>()),
+  );
+
+  getIt.registerLazySingleton<AuthRepository>(
+    () => AuthRepositoryImpl(
+      getIt<AuthRemoteDataSource>(),
+      getIt<SharedPrefsUtils>(),
+    ),
+  );
+
+  getIt.registerLazySingleton<SignUpUseCase>(
+    () => SignUpUseCase(getIt<AuthRepository>()),
+  );
+
+  getIt.registerLazySingleton<SignInUseCase>(
+    () => SignInUseCase(getIt<AuthRepository>()),
+  );
+
+  getIt.registerLazySingleton<ForgotPasswordUseCase>(
+    () => ForgotPasswordUseCase(getIt<AuthRepository>()),
+  );
+
+  getIt.registerLazySingleton<VerifyResetCodeUseCase>(
+    () => VerifyResetCodeUseCase(getIt<AuthRepository>()),
+  );
+
+  getIt.registerLazySingleton<ResetPasswordUseCase>(
+    () => ResetPasswordUseCase(getIt<AuthRepository>()),
+  );
+
+  getIt.registerLazySingleton<VerifyTokenUseCase>(
+    () => VerifyTokenUseCase(getIt<AuthRepository>()),
+  );
+
+  getIt.registerLazySingleton<SignOutUseCase>(
+    () => SignOutUseCase(getIt<AuthRepository>()),
+  );
+
+  getIt.registerFactory(
+    () => AuthCubit(
+      signUpUseCase: getIt(),
+      signInUseCase: getIt(),
+      forgotPasswordUseCase: getIt(),
+      verifyResetCodeUseCase: getIt(),
+      resetPasswordUseCase: getIt(),
+      verifyTokenUseCase: getIt(),
+      signOutUseCase: getIt(),
+      cartCubit: getIt<CartCubit>(),
     ),
   );
 }

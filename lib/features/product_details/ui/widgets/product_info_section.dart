@@ -97,10 +97,9 @@ class ProductInfoSection extends StatelessWidget {
                 ),
                 child: Text(
                   '${product.discountPercentage.toStringAsFixed(0)}% OFF',
-                  style: TextStyle(
-                    color: AppColors.cobalt,
+                  style: textTheme.titleLarge?.copyWith(
+                    color: colors.primary,
                     fontSize: 11.sp,
-                    fontWeight: FontWeight.bold,
                   ),
                 ),
               ),

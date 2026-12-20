@@ -22,7 +22,7 @@ class ProductDetailScreen extends StatefulWidget {
 }
 
 class _ProductDetailScreenState extends State<ProductDetailScreen> {
-  int _quantity = 1;
+  int selectedQuantity = 1;
 
   @override
   Widget build(BuildContext context) {
@@ -103,9 +103,11 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
                                 ProductStockCard(
                                   quantity: product.quantity,
-                                  selectedQuantity: _quantity,
+                                  selectedQuantity: selectedQuantity,
                                   onQuantityChanged: (value) {
-                                    setState(() => _quantity = value);
+                                    setState(() {
+                                      selectedQuantity = value;
+                                    });
                                   },
                                 ),
                                 SizedBox(height: 16.h),
@@ -123,7 +125,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     ),
                   ),
 
-                  ProductBottomBar(product: product, quantity: _quantity),
+                  ProductBottomBar(
+                    product: product,
+                    quantity: selectedQuantity,
+                  ),
                 ],
               ),
             ),

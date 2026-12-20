@@ -10,7 +10,7 @@ class ToastMessage {
     return Fluttertoast.showToast(
       msg: msg,
       toastLength: Toast.LENGTH_SHORT,
-      gravity: ToastGravity.BOTTOM,
+      gravity: ToastGravity.TOP,
       timeInSecForIosWeb: 1,
       backgroundColor: backgroundColor,
       textColor: textColor,

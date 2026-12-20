@@ -15,17 +15,26 @@ class CartItemModel extends CartItemEntity {
     final product = json['product'] is Map<String, dynamic>
         ? json['product'] as Map<String, dynamic>
         : <String, dynamic>{};
+
     final brand = product['brand'] is Map<String, dynamic>
         ? product['brand'] as Map<String, dynamic>
         : <String, dynamic>{};
 
     return CartItemModel(
       id: json['_id']?.toString() ?? '',
-      productId: product['_id']?.toString() ?? product['id']?.toString() ?? '',
+      productId: product.isNotEmpty
+          ? product['_id']?.toString() ?? product['id']?.toString() ?? ''
+          : json['product']?.toString() ?? '',
       title: product['title']?.toString() ?? '',
       imageCover: product['imageCover']?.toString() ?? '',
-      brandName: brand['name']?.toString() ?? product['category']?['name']?.toString() ?? '',
-      price: (json['price'] as num?)?.toDouble() ?? (product['price'] as num?)?.toDouble() ?? 0.0,
+      brandName:
+          brand['name']?.toString() ??
+          product['category']?['name']?.toString() ??
+          '',
+      price:
+          (json['price'] as num?)?.toDouble() ??
+          (product['price'] as num?)?.toDouble() ??
+          0.0,
       count: (json['count'] as num?)?.toInt() ?? 1,
     );
   }

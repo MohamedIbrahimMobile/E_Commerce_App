@@ -35,8 +35,6 @@ class SavedCubit extends Cubit<SavedState> {
     try {
       final items = await _getWishlistUseCase();
 
-      print('Saved Items Length: ${items.length}');
-
       _savedItems = items;
       _wishlistIds
         ..clear()

@@ -1,5 +1,5 @@
 import 'package:e_commerce_app/core/utils/dialog_utils.dart';
-import 'package:e_commerce_app/core/utils/flutter_toast.dart';
+import 'package:e_commerce_app/core/utils/toast_message.dart';
 import 'package:e_commerce_app/core/widgets/prime_product_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';

@@ -6,6 +6,7 @@ import 'package:e_commerce_app/features/auth/domain/use_case/sign_out_use_case.d
 import 'package:e_commerce_app/features/auth/domain/use_case/sign_up_use_case.dart';
 import 'package:e_commerce_app/features/auth/domain/use_case/verify_reset_code_use_case.dart';
 import 'package:e_commerce_app/features/auth/domain/use_case/verify_token_use_case.dart';
+import 'package:e_commerce_app/features/cart/ui/cubit/cart_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'auth_state.dart';
@@ -18,6 +19,7 @@ class AuthCubit extends Cubit<AuthState> {
   final ResetPasswordUseCase resetPasswordUseCase;
   final VerifyTokenUseCase verifyTokenUseCase;
   final SignOutUseCase signOutUseCase;
+  final CartCubit cartCubit;
 
   AuthCubit({
     required this.signUpUseCase,
@@ -27,6 +29,7 @@ class AuthCubit extends Cubit<AuthState> {
     required this.resetPasswordUseCase,
     required this.verifyTokenUseCase,
     required this.signOutUseCase,
+    required this.cartCubit,
   }) : super(const AuthState());
 
   String _getErrorMessage(Object error) {
@@ -54,6 +57,8 @@ class AuthCubit extends Cubit<AuthState> {
         phone: phone,
       );
 
+      await cartCubit.getCart();
+
       emit(
         state.copyWith(
           status: AuthStatus.success,
@@ -76,6 +81,8 @@ class AuthCubit extends Cubit<AuthState> {
 
     try {
       final user = await signInUseCase(email: email, password: password);
+
+      await cartCubit.getCart();
 
       emit(
         state.copyWith(
@@ -142,6 +149,8 @@ class AuthCubit extends Cubit<AuthState> {
     try {
       await resetPasswordUseCase(email: email, newPassword: newPassword);
 
+      cartCubit.resetCart();
+
       emit(
         state.copyWith(
           status: AuthStatus.success,
@@ -166,6 +175,12 @@ class AuthCubit extends Cubit<AuthState> {
     try {
       final isValid = await verifyTokenUseCase();
 
+      if (isValid) {
+        await cartCubit.getCart();
+      } else {
+        cartCubit.resetCart();
+      }
+
       emit(
         state.copyWith(
           status: AuthStatus.success,
@@ -174,6 +189,8 @@ class AuthCubit extends Cubit<AuthState> {
         ),
       );
     } catch (error) {
+      cartCubit.resetCart();
+
       emit(
         state.copyWith(
           status: AuthStatus.failure,
@@ -190,6 +207,8 @@ class AuthCubit extends Cubit<AuthState> {
 
     try {
       await signOutUseCase();
+
+      cartCubit.resetCart();
 
       emit(
         state.copyWith(

@@ -1,6 +1,6 @@
 import 'package:e_commerce_app/core/di/di.dart';
 import 'package:e_commerce_app/core/utils/app_routes.dart';
-import 'package:e_commerce_app/core/utils/flutter_toast.dart';
+import 'package:e_commerce_app/core/utils/toast_message.dart';
 import 'package:e_commerce_app/features/auth/ui/cubit/auth_cubit.dart';
 import 'package:e_commerce_app/features/auth/ui/cubit/auth_state.dart';
 import 'package:e_commerce_app/features/auth/ui/widgets/auth_card.dart';
@@ -28,20 +28,32 @@ class _AuthScreenState extends State<AuthScreen> {
 
   final AuthCubit auth = getIt<AuthCubit>();
 
-  final TextEditingController _nameController = TextEditingController();
-  final TextEditingController _emailController = TextEditingController();
-  final TextEditingController _phoneController = TextEditingController();
-  final TextEditingController _passwordController = TextEditingController();
-  final TextEditingController _confirmPasswordController =
+  // Register Controllers
+  final TextEditingController _registerNameController = TextEditingController();
+  final TextEditingController _registerEmailController =
+      TextEditingController();
+  final TextEditingController _registerPhoneController =
+      TextEditingController();
+  final TextEditingController _registerPasswordController =
+      TextEditingController();
+  final TextEditingController _registerConfirmPasswordController =
+      TextEditingController();
+
+  // Login Controllers
+  final TextEditingController _loginEmailController = TextEditingController();
+  final TextEditingController _loginPasswordController =
       TextEditingController();
 
   @override
   void dispose() {
-    _nameController.dispose();
-    _emailController.dispose();
-    _phoneController.dispose();
-    _passwordController.dispose();
-    _confirmPasswordController.dispose();
+    _registerNameController.dispose();
+    _registerEmailController.dispose();
+    _registerPhoneController.dispose();
+    _registerPasswordController.dispose();
+    _registerConfirmPasswordController.dispose();
+
+    _loginEmailController.dispose();
+    _loginPasswordController.dispose();
 
     super.dispose();
   }
@@ -67,18 +79,21 @@ class _AuthScreenState extends State<AuthScreen> {
         body: SafeArea(
           child: SingleChildScrollView(
             child: Padding(
-              padding: EdgeInsets.only(left: 20.w, right: 20.w, bottom: 20.h),
+              padding: EdgeInsets.only(
+                left: 20.w,
+                right: 20.w,
+                bottom: 20.h,
+                top: 30.h,
+              ),
               child: Column(
                 children: [
-                  const SizedBox(height: 12),
-
                   const BrandHeader(),
 
-                  const SizedBox(height: 24),
+                  SizedBox(height: 30.h),
 
                   WelcomeSection(selectedTabIndex: _selectedTabIndex),
 
-                  const SizedBox(height: 24),
+                  SizedBox(height: 25.h),
 
                   BlocBuilder<AuthCubit, AuthState>(
                     bloc: auth,
@@ -88,13 +103,21 @@ class _AuthScreenState extends State<AuthScreen> {
                         onTabChanged: (index) {
                           setState(() => _selectedTabIndex = index);
                         },
-                        nameController: _nameController,
-                        emailController: _emailController,
-                        phoneController: _phoneController,
-                        passwordController: _passwordController,
-                        confirmPasswordController: _confirmPasswordController,
+
+                        // Register
+                        nameController: _registerNameController,
+                        registerEmailController: _registerEmailController,
+                        phoneController: _registerPhoneController,
+                        registerPasswordController: _registerPasswordController,
+                        confirmPasswordController: _registerConfirmPasswordController,
+
+                        // Login
+                        loginEmailController: _loginEmailController,
+                        loginPasswordController: _loginPasswordController,
+
                         obscurePassword: _obscurePassword,
                         obscureConfirmPassword: _obscureConfirmPassword,
+
                         onTogglePassword: () {
                           setState(() {
                             _obscurePassword = !_obscurePassword;
@@ -105,6 +128,7 @@ class _AuthScreenState extends State<AuthScreen> {
                             _obscureConfirmPassword = !_obscureConfirmPassword;
                           });
                         },
+
                         loginFormKey: loginFormKey,
                         registerFormKey: registerFormKey,
                         auth: auth,

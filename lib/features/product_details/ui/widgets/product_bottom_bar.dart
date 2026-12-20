@@ -1,6 +1,6 @@
-import 'package:e_commerce_app/core/utils/app_colors.dart';
 import 'package:e_commerce_app/core/utils/app_styles.dart';
 import 'package:e_commerce_app/core/utils/dialog_utils.dart';
+import 'package:e_commerce_app/features/cart/ui/cubit/cart_cubit.dart';
 import 'package:e_commerce_app/features/product_details/domain/entities/product_details_entity.dart';
 import 'package:e_commerce_app/features/saved/ui/cubit/saved_cubit.dart';
 import 'package:e_commerce_app/features/saved/ui/cubit/saved_state.dart';
@@ -24,7 +24,7 @@ class ProductBottomBar extends StatelessWidget {
         .replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (match) => ',');
   }
 
-  void _confirmRemoveItem(BuildContext context) {
+  void _confirmRemoveItemFromSaved(BuildContext context) {
     DialogUtils.showMessage(
       context: context,
       title: 'Remove Saved Item',
@@ -64,7 +64,7 @@ class ProductBottomBar extends StatelessWidget {
               return GestureDetector(
                 onTap: () {
                   if (isSaved) {
-                    _confirmRemoveItem(context);
+                    _confirmRemoveItemFromSaved(context);
                   } else {
                     savedCubit.addToWishlist(product.id);
                   }
@@ -93,9 +93,16 @@ class ProductBottomBar extends StatelessWidget {
             child: SizedBox(
               height: 50.h,
               child: ElevatedButton(
-                onPressed: isInStock ? () {} : null,
+                onPressed: isInStock
+                    ? () {
+                        context.read<CartCubit>().addToCart(
+                          product.id,
+                          quantity: quantity,
+                        );
+                      }
+                    : null,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.cobalt,
+                  backgroundColor: colors.primary,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12.r),
                   ),
@@ -106,7 +113,7 @@ class ProductBottomBar extends StatelessWidget {
                   children: [
                     Icon(
                       Icons.shopping_bag_outlined,
-                      color: AppColors.white,
+                      color: colors.onPrimary,
                       size: 20.sp,
                     ),
                     SizedBox(width: 8.w),
