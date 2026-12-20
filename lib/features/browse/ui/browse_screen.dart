@@ -1,4 +1,5 @@
 import 'package:e_commerce_app/core/di/di.dart';
+import 'package:e_commerce_app/core/widgets/error_view.dart';
 import 'package:e_commerce_app/features/browse/domain/entities/brand_entity.dart';
 import 'package:e_commerce_app/features/browse/domain/entities/category_entity.dart';
 import 'package:e_commerce_app/features/browse/ui/cubit/browse_cubit.dart';
@@ -7,6 +8,7 @@ import 'package:e_commerce_app/features/catalog/ui/catalog_screen.dart';
 import 'package:e_commerce_app/features/search/ui/cubit/search_cubit.dart';
 import 'package:e_commerce_app/features/browse/ui/widgets/search_results_view.dart';
 import 'package:e_commerce_app/features/browse/ui/widgets/browse_search_bar.dart';
+import 'package:e_commerce_app/features/search/ui/cubit/search_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -54,6 +56,10 @@ class BrowseScreenState extends State<BrowseScreen> {
     setState(() {});
   }
 
+  Future<void> _refresh() async {
+    await context.read<BrowseCubit>().getBrowseData();
+  }
+
   void _openBrandCatalog(BrandEntity brand) {
     Navigator.push(
       context,
@@ -99,24 +105,14 @@ class BrowseScreenState extends State<BrowseScreen> {
             _searchFocusNode.unfocus();
           },
           child: SafeArea(
-            child: BlocBuilder<BrowseCubit, BrowseState>(
-              builder: (context, state) {
-                if (state.status == BrowseStatus.initial ||
-                    state.status == BrowseStatus.loading) {
-                  return const Center(child: CircularProgressIndicator());
-                }
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                BlocBuilder<SearchCubit, SearchState>(
+                  builder: (context, searchState) {
+                    final searchCubit = context.read<SearchCubit>();
 
-                if (state.status == BrowseStatus.failure) {
-                  return _buildErrorView(context, state);
-                }
-
-                final searchCubit = context.read<SearchCubit>();
-                final hasQuery = _searchController.text.trim().isNotEmpty;
-
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    BrowseSearchBar(
+                    return BrowseSearchBar(
                       controller: _searchController,
                       focusNode: _searchFocusNode,
                       hasQuery: _searchController.text.isNotEmpty,
@@ -130,20 +126,45 @@ class BrowseScreenState extends State<BrowseScreen> {
                       onClear: () {
                         _clearSearch(searchCubit);
                       },
-                    ),
+                    );
+                  },
+                ),
 
-                    Expanded(
-                      child: hasQuery
-                          ? SearchResultsView(
-                              onRetry: () {
-                                searchCubit.search(_searchController.text);
-                              },
-                            )
-                          : _buildBrowseContent(state),
-                    ),
-                  ],
-                );
-              },
+                Expanded(
+                  child: BlocBuilder<BrowseCubit, BrowseState>(
+                    builder: (context, state) {
+                      if (state.status == BrowseStatus.initial ||
+                          state.status == BrowseStatus.loading) {
+                        return const Center(child: CircularProgressIndicator());
+                      }
+
+                      if (state.status == BrowseStatus.failure) {
+                        return ErrorView(
+                          message:
+                              state.errorMessage ??
+                              'Something went wrong. Please try again.',
+                          onRetry: _refresh,
+                        );
+                      }
+
+                      if (_searchController.text.trim().isNotEmpty) {
+                        return SearchResultsView(
+                          onRetry: () {
+                            context.read<SearchCubit>().search(
+                              _searchController.text,
+                            );
+                          },
+                        );
+                      }
+
+                      return RefreshIndicator(
+                        onRefresh: _refresh,
+                        child: _buildBrowseContent(state),
+                      );
+                    },
+                  ),
+                ),
+              ],
             ),
           ),
         ),
@@ -153,6 +174,7 @@ class BrowseScreenState extends State<BrowseScreen> {
 
   Widget _buildBrowseContent(BrowseState state) {
     return SingleChildScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
       padding: EdgeInsets.symmetric(vertical: 25.h),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -169,34 +191,6 @@ class BrowseScreenState extends State<BrowseScreen> {
             onCategoryTap: _openCategoryCatalog,
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildErrorView(BuildContext context, BrowseState state) {
-    final colors = Theme.of(context).colorScheme;
-
-    return Center(
-      child: Padding(
-        padding: EdgeInsets.all(24.w),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.error_outline_rounded, size: 40.sp, color: colors.error),
-            SizedBox(height: 12.h),
-            Text(
-              state.errorMessage ?? 'Something went wrong',
-              textAlign: TextAlign.center,
-            ),
-            SizedBox(height: 16.h),
-            ElevatedButton(
-              onPressed: () {
-                context.read<BrowseCubit>().getBrowseData();
-              },
-              child: const Text('Retry'),
-            ),
-          ],
-        ),
       ),
     );
   }

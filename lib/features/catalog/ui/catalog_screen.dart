@@ -1,7 +1,8 @@
 import 'package:e_commerce_app/core/di/di.dart';
 import 'package:e_commerce_app/core/widgets/custom_app_bar.dart';
-import 'package:e_commerce_app/features/home/home_tab/domain/entities/home_product_entity.dart';
+import 'package:e_commerce_app/core/widgets/error_view.dart';
 import 'package:e_commerce_app/core/widgets/prime_product_card.dart';
+import 'package:e_commerce_app/features/home/home_tab/domain/entities/home_product_entity.dart';
 import 'package:e_commerce_app/features/catalog/ui/cubit/catalog_cubit.dart';
 import 'package:e_commerce_app/features/catalog/ui/cubit/catalog_state.dart';
 import 'package:flutter/material.dart';
@@ -53,6 +54,10 @@ class _CatalogScreenState extends State<CatalogScreen> {
     }
   }
 
+  Future<void> _refresh() async {
+    await _catalogCubit.getProducts(id: widget.id!, type: widget.type!.name);
+  }
+
   @override
   void dispose() {
     if (_isApiCatalog) {
@@ -75,9 +80,6 @@ class _CatalogScreenState extends State<CatalogScreen> {
   }
 
   Widget _buildApiCatalog() {
-    final colors = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-
     return BlocBuilder<CatalogCubit, CatalogState>(
       builder: (context, state) {
         if (state.status == CatalogStatus.loading) {
@@ -85,27 +87,33 @@ class _CatalogScreenState extends State<CatalogScreen> {
         }
 
         if (state.status == CatalogStatus.failure && state.products.isEmpty) {
-          return _errorView(
-            colors,
-            textTheme,
-            onRetry: () {
-              _catalogCubit.getProducts(
-                id: widget.id!,
-                type: widget.type!.name,
-              );
-            },
+          return ErrorView(
+            message:
+                state.errorMessage ?? 'Something went wrong. Please try again.',
+            onRetry: _refresh,
           );
         }
 
         if (state.products.isEmpty) {
-          return Expanded(child: _emptyView(colors, textTheme));
+          return RefreshIndicator(
+            onRefresh: _refresh,
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              children: [
+                SizedBox(
+                  height: MediaQuery.of(context).size.height * 0.65,
+                  child: _emptyView(),
+                ),
+              ],
+            ),
+          );
         }
 
-        return Expanded(
+        return RefreshIndicator(
+          onRefresh: _refresh,
           child: _buildGrid(
             products: state.products,
             isLoadingMore: state.isLoadingMore,
-            hasMore: state.hasMore,
             hasMoreError: state.errorMessage != null,
             onRetry: () {
               _catalogCubit.loadMore(id: widget.id!, type: widget.type!.name);
@@ -117,25 +125,18 @@ class _CatalogScreenState extends State<CatalogScreen> {
   }
 
   Widget _buildProducts(List<HomeProductEntity> products) {
-    final colors = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-
-    return Expanded(
-      child: products.isEmpty
-          ? _emptyView(colors, textTheme)
-          : _buildGrid(products: products),
-    );
+    return products.isEmpty ? _emptyView() : _buildGrid(products: products);
   }
 
   Widget _buildGrid({
     required List<HomeProductEntity> products,
     bool isLoadingMore = false,
-    bool hasMore = false,
     bool hasMoreError = false,
     VoidCallback? onRetry,
   }) {
     return GridView.builder(
       controller: _isApiCatalog ? _scrollController : null,
+      physics: const AlwaysScrollableScrollPhysics(),
       padding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, 50.h),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
@@ -151,13 +152,10 @@ class _CatalogScreenState extends State<CatalogScreen> {
 
         if (hasMoreError) {
           return Center(
-            child: ElevatedButton(
+            child: ElevatedButton.icon(
               onPressed: onRetry,
-              child: Row(
-                spacing: 10.w,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [const Icon(Icons.refresh), Text('Try again')],
-              ),
+              icon: const Icon(Icons.refresh),
+              label: const Text('Try again'),
             ),
           );
         }
@@ -167,7 +165,10 @@ class _CatalogScreenState extends State<CatalogScreen> {
     );
   }
 
-  Widget _emptyView(ColorScheme colors, TextTheme textTheme) {
+  Widget _emptyView() {
+    final colors = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -180,34 +181,6 @@ class _CatalogScreenState extends State<CatalogScreen> {
           SizedBox(height: 12.h),
           Text('No products found', style: textTheme.titleMedium),
         ],
-      ),
-    );
-  }
-
-  Widget _errorView(
-    ColorScheme colors,
-    TextTheme textTheme, {
-    required VoidCallback onRetry,
-  }) {
-    return Center(
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 20.w),
-        child: Column(
-          spacing: 12.h,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.error_outline, size: 50.w, color: colors.error),
-            Text('Something went wrong', style: textTheme.titleMedium),
-            ElevatedButton(
-              onPressed: onRetry,
-              child: Row(
-                spacing: 10.w,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [const Icon(Icons.refresh), Text('Try again')],
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

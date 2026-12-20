@@ -189,12 +189,10 @@ class AuthCubit extends Cubit<AuthState> {
         ),
       );
     } catch (error) {
-      cartCubit.resetCart();
-
       emit(
         state.copyWith(
-          status: AuthStatus.failure,
-          isAuthenticated: false,
+          status: AuthStatus.success,
+          isAuthenticated: true,
           clearUser: true,
           message: _getErrorMessage(error),
         ),

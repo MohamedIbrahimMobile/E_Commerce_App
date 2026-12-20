@@ -2,6 +2,7 @@ import 'package:e_commerce_app/core/utils/app_routes.dart';
 import 'package:e_commerce_app/core/utils/app_styles.dart';
 import 'package:e_commerce_app/core/utils/dialog_utils.dart';
 import 'package:e_commerce_app/core/widgets/custom_app_bar.dart';
+import 'package:e_commerce_app/core/widgets/error_view.dart';
 import 'package:e_commerce_app/core/widgets/quantity_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -47,17 +48,43 @@ class _CartScreenState extends State<CartScreen> {
 
         return Scaffold(
           appBar: CustomAppBar(title: 'Shopping Bag', isBagScreen: true),
-          body: state is CartLoadingState
+          body: state is CartLoadingState && cart == null
               ? const Center(child: CircularProgressIndicator())
-              : cart == null || cart.isEmpty
-              ? _emptyCart()
-              : ListView.separated(
-                  padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 24.h),
-                  itemCount: cart.items.length,
-                  separatorBuilder: (_, _) => SizedBox(height: 12.h),
-                  itemBuilder: (context, index) {
-                    return _cartItem(cart.items[index]);
+              : state is CartErrorState && cart == null
+              ? ErrorView(
+                  message: state.message,
+                  onRetry: () {
+                    context.read<CartCubit>().getCart();
                   },
+                )
+              : cart == null || cart.isEmpty
+              ? RefreshIndicator(
+                  onRefresh: () {
+                    return context.read<CartCubit>().getCart();
+                  },
+                  child: ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    children: [
+                      SizedBox(
+                        height: MediaQuery.of(context).size.height * 0.65,
+                        child: _emptyCart(),
+                      ),
+                    ],
+                  ),
+                )
+              : RefreshIndicator(
+                  onRefresh: () {
+                    return context.read<CartCubit>().getCart();
+                  },
+                  child: ListView.separated(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 24.h),
+                    itemCount: cart.items.length,
+                    separatorBuilder: (_, _) => SizedBox(height: 12.h),
+                    itemBuilder: (context, index) {
+                      return _cartItem(cart.items[index]);
+                    },
+                  ),
                 ),
           bottomNavigationBar: cart == null || cart.isEmpty
               ? null

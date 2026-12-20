@@ -1,5 +1,5 @@
-import 'package:e_commerce_app/core/utils/dialog_utils.dart';
 import 'package:e_commerce_app/core/utils/toast_message.dart';
+import 'package:e_commerce_app/core/widgets/error_view.dart';
 import 'package:e_commerce_app/core/widgets/prime_product_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -37,18 +37,11 @@ class _SavedTabState extends State<SavedTab> {
               _colors.primary,
               _colors.onPrimary,
             );
-          } else if (state is SavedErrorState) {
+          } else if (state is SavedActionErrorState) {
             ToastMessage.toastMsg(
               state.message,
               _colors.error,
               _colors.onError,
-            );
-
-            DialogUtils.showMessage(
-              context: context,
-              title: 'Error',
-              message: state.message,
-              posActionName: 'OK',
             );
           }
         },
@@ -60,7 +53,10 @@ class _SavedTabState extends State<SavedTab> {
           }
 
           if (state is SavedErrorState && cubit.savedItems.isEmpty) {
-            return _errorWidget(state.message);
+            return ErrorView(
+              message: state.message,
+              onRetry: () => cubit.getWishlist(),
+            );
           }
 
           final items = cubit.savedItems;
@@ -69,18 +65,23 @@ class _SavedTabState extends State<SavedTab> {
             return _emptyWidget();
           }
 
-          return GridView.builder(
-            padding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, 50.h),
-            itemCount: items.length,
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              crossAxisSpacing: 12.w,
-              mainAxisSpacing: 15.h,
-              mainAxisExtent: 305.h,
+          return RefreshIndicator(
+            onRefresh: () => cubit.getWishlist(),
+            color: _colors.primary,
+            child: GridView.builder(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, 50.h),
+              itemCount: items.length,
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                crossAxisSpacing: 12.w,
+                mainAxisSpacing: 15.h,
+                mainAxisExtent: 305.h,
+              ),
+              itemBuilder: (context, index) {
+                return PrimeProductCard(product: items[index]);
+              },
             ),
-            itemBuilder: (context, index) {
-              return PrimeProductCard(product: items[index]);
-            },
           );
         },
       ),
@@ -113,44 +114,6 @@ class _SavedTabState extends State<SavedTab> {
               style: _textTheme.bodyMedium?.copyWith(
                 color: _colors.onSurfaceVariant,
               ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _errorWidget(String message) {
-    return Center(
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 24.w),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.error_outline_rounded, size: 64.r, color: _colors.error),
-            SizedBox(height: 16.h),
-            Text(
-              'Failed to load saved items',
-              style: _textTheme.titleMedium?.copyWith(
-                color: _colors.error,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            SizedBox(height: 8.h),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: _textTheme.bodySmall?.copyWith(
-                color: _colors.onSurfaceVariant,
-              ),
-            ),
-            SizedBox(height: 16.h),
-            ElevatedButton.icon(
-              onPressed: () {
-                context.read<SavedCubit>().getWishlist();
-              },
-              icon: const Icon(Icons.refresh_rounded),
-              label: const Text('Retry'),
             ),
           ],
         ),
