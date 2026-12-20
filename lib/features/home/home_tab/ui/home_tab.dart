@@ -67,133 +67,154 @@ class _HomeTabState extends State<HomeTab> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: MultiBlocBuilder(
-        blocs: [context.read<HomeCubit>(), context.read<BrowseCubit>()],
-        isLoading: (bloc) {
-          final status = bloc.state.status;
-
-          return status == HomeStatus.initial ||
-              status == HomeStatus.loading ||
-              status == BrowseStatus.initial ||
-              status == BrowseStatus.loading;
+      body: RefreshIndicator(
+        onRefresh: () async {
+          await Future.wait([
+            context.read<HomeCubit>().getHomeProducts(),
+            context.read<BrowseCubit>().getBrowseData(),
+          ]);
         },
-        hasError: (bloc) {
-          final status = bloc.state.status;
+        color: _color.primary,
+        child: MultiBlocBuilder(
+          blocs: [context.read<HomeCubit>(), context.read<BrowseCubit>()],
+          isLoading: (bloc) {
+            final status = bloc.state.status;
 
-          return status == HomeStatus.failure || status == BrowseStatus.failure;
-        },
-        onRetry: () {
-          context.read<HomeCubit>().getHomeProducts();
-          context.read<BrowseCubit>().getBrowseData();
-        },
-        builder: (context) {
-          final homeState = context.read<HomeCubit>().state;
-          final browseState = context.read<BrowseCubit>().state;
+            return status == HomeStatus.initial ||
+                status == HomeStatus.loading ||
+                status == BrowseStatus.initial ||
+                status == BrowseStatus.loading;
+          },
+          hasError: (bloc) {
+            final status = bloc.state.status;
 
-          return SingleChildScrollView(
-            padding: EdgeInsets.symmetric(vertical: 20.h),
-            child: Column(
-              children: [
-                PrimeBanner(
-                  products: homeState.featuredProducts.take(3).toList(),
-                ),
+            return status == HomeStatus.failure ||
+                status == BrowseStatus.failure;
+          },
+          errorMessage: (bloc) {
+            if (bloc is HomeCubit) {
+              return bloc.state.errorMessage ?? 'Failed to load products.';
+            }
 
-                SizedBox(height: 30.h),
+            if (bloc is BrowseCubit) {
+              return bloc.state.errorMessage ?? 'Failed to load browse data.';
+            }
 
-                PrimeSectionHeader(
-                  title: 'Shop by Category',
-                  onViewAll: widget.onOpenBrowse,
-                ),
+            return 'Something went wrong. Please try again.';
+          },
+          onRetry: () {
+            context.read<HomeCubit>().getHomeProducts();
+            context.read<BrowseCubit>().getBrowseData();
+          },
+          builder: (context) {
+            final homeState = context.read<HomeCubit>().state;
+            final browseState = context.read<BrowseCubit>().state;
 
-                SizedBox(height: 15.h),
+            return SingleChildScrollView(
+              padding: EdgeInsets.symmetric(vertical: 20.h),
+              child: Column(
+                children: [
+                  PrimeBanner(
+                    products: homeState.featuredProducts.take(3).toList(),
+                  ),
 
-                _categorySection(browseState),
+                  SizedBox(height: 30.h),
 
-                SizedBox(height: 30.h),
+                  PrimeSectionHeader(
+                    title: 'Shop by Category',
+                    onViewAll: widget.onOpenBrowse,
+                  ),
 
-                _specialOffers(
-                  products: homeState.randomOffers,
-                  onViewAll: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => CatalogScreen(
-                          title: 'Special Offers',
-                          products: homeState.specialOffers,
+                  SizedBox(height: 15.h),
+
+                  _categorySection(browseState),
+
+                  SizedBox(height: 30.h),
+
+                  _specialOffers(
+                    products: homeState.randomOffers,
+                    onViewAll: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => CatalogScreen(
+                            title: 'Special Offers',
+                            products: homeState.specialOffers,
+                          ),
                         ),
-                      ),
-                    );
-                  },
-                ),
+                      );
+                    },
+                  ),
 
-                SizedBox(height: 30.h),
+                  SizedBox(height: 30.h),
 
-                _productSection(
-                  title: 'Featured Products',
-                  products: homeState.featuredProducts,
-                  onViewAll: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => CatalogScreen(
-                          title: 'Featured Products',
-                          products: homeState.featuredProducts,
+                  _productSection(
+                    title: 'Featured Products',
+                    products: homeState.featuredProducts,
+                    onViewAll: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => CatalogScreen(
+                            title: 'Featured Products',
+                            products: homeState.featuredProducts,
+                          ),
                         ),
-                      ),
-                    );
-                  },
-                ),
+                      );
+                    },
+                  ),
 
-                SizedBox(height: 30.h),
+                  SizedBox(height: 30.h),
 
-                PrimeSectionHeader(
-                  title: 'Featured Brands',
-                  onViewAll: widget.onOpenBrowse,
-                ),
+                  PrimeSectionHeader(
+                    title: 'Featured Brands',
+                    onViewAll: widget.onOpenBrowse,
+                  ),
 
-                SizedBox(height: 15.h),
+                  SizedBox(height: 15.h),
 
-                _featuredBrands(browseState),
+                  _featuredBrands(browseState),
 
-                SizedBox(height: 30.h),
+                  SizedBox(height: 30.h),
 
-                _productSection(
-                  title: 'Best Sellers',
-                  products: homeState.bestSellers,
-                  onViewAll: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => CatalogScreen(
-                          title: 'Best Sellers',
-                          products: homeState.bestSellers,
+                  _productSection(
+                    title: 'Best Sellers',
+                    products: homeState.bestSellers,
+                    onViewAll: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => CatalogScreen(
+                            title: 'Best Sellers',
+                            products: homeState.bestSellers,
+                          ),
                         ),
-                      ),
-                    );
-                  },
-                ),
+                      );
+                    },
+                  ),
 
-                SizedBox(height: 30.h),
+                  SizedBox(height: 30.h),
 
-                _productSection(
-                  title: 'Top Rated',
-                  products: homeState.topRated,
-                  onViewAll: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => CatalogScreen(
-                          title: 'Top Rated',
-                          products: homeState.topRated,
+                  _productSection(
+                    title: 'Top Rated',
+                    products: homeState.topRated,
+                    onViewAll: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => CatalogScreen(
+                            title: 'Top Rated',
+                            products: homeState.topRated,
+                          ),
                         ),
-                      ),
-                    );
-                  },
-                ),
-              ],
-            ),
-          );
-        },
+                      );
+                    },
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
       ),
     );
   }

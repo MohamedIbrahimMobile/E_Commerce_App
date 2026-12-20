@@ -25,6 +25,12 @@ class SavedActionSuccessState extends SavedState {
   const SavedActionSuccessState(this.message, this.items);
 }
 
+class SavedActionErrorState extends SavedState {
+  final String message;
+
+  const SavedActionErrorState(this.message);
+}
+
 class SavedErrorState extends SavedState {
   final String message;
 

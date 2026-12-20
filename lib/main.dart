@@ -1,9 +1,9 @@
 import 'package:e_commerce_app/core/cache/shared_prefs_utils.dart';
 import 'package:e_commerce_app/core/di/di.dart';
-import 'package:e_commerce_app/core/theme_cubit/theme_cubit.dart';
-import 'package:e_commerce_app/core/theme_cubit/theme_state.dart';
+import 'package:e_commerce_app/core/theme/cubit/theme_cubit.dart';
+import 'package:e_commerce_app/core/theme/cubit/theme_state.dart';
 import 'package:e_commerce_app/core/utils/app_routes.dart';
-import 'package:e_commerce_app/core/utils/app_theme.dart';
+import 'package:e_commerce_app/core/theme/app_theme.dart';
 import 'package:e_commerce_app/features/auth/ui/cubit/auth_cubit.dart';
 import 'package:e_commerce_app/features/auth/ui/screens/auth_screen.dart';
 import 'package:e_commerce_app/features/auth/ui/screens/forgot_password_screen.dart';

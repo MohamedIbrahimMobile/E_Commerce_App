@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:e_commerce_app/core/cache/shared_prefs_utils.dart';
 import 'package:e_commerce_app/core/network/api_exception.dart';
 import 'package:e_commerce_app/features/auth/data/data_sources/auth_remote_data_source.dart';
@@ -83,13 +84,24 @@ class AuthRepositoryImpl implements AuthRepository {
       return false;
     }
 
-    final isValid = await remoteDataSource.verifyToken();
+    try {
+      final isValid = await remoteDataSource.verifyToken();
 
-    if (!isValid) {
-      await sharedPrefs.clearToken();
+      if (!isValid) {
+        await sharedPrefs.clearToken();
+      }
+
+      return isValid;
+    } on DioException catch (error) {
+      if (error.response?.statusCode == 401) {
+        await sharedPrefs.clearToken();
+        return false;
+      }
+
+      rethrow;
+    } on ApiException {
+      rethrow;
     }
-
-    return isValid;
   }
 
   @override

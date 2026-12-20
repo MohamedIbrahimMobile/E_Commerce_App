@@ -25,17 +25,7 @@ class ApiService {
     try {
       return await request();
     } on DioException catch (e) {
-      final responseData = e.response?.data;
-
-      String message = 'Something went wrong. Please try again.';
-
-      if (responseData is Map) {
-        message = responseData['message']?.toString() ?? message;
-      } else if (e.message != null) {
-        message = e.message!;
-      }
-
-      throw ApiException(message);
+      throw ApiException.fromDioException(e);
     }
   }
 

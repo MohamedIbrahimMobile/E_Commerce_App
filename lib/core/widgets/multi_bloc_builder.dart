@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:e_commerce_app/core/widgets/error_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -7,6 +8,7 @@ class MultiBlocBuilder extends StatefulWidget {
   final List<BlocBase<dynamic>> blocs;
   final bool Function(BlocBase<dynamic> bloc) isLoading;
   final bool Function(BlocBase<dynamic> bloc) hasError;
+  final String Function(BlocBase<dynamic> bloc)? errorMessage;
   final VoidCallback onRetry;
   final Widget Function(BuildContext context) builder;
 
@@ -15,6 +17,7 @@ class MultiBlocBuilder extends StatefulWidget {
     required this.blocs,
     required this.isLoading,
     required this.hasError,
+    this.errorMessage,
     required this.onRetry,
     required this.builder,
   });
@@ -72,25 +75,22 @@ class _MultiBlocBuilderState extends State<MultiBlocBuilder> {
   @override
   Widget build(BuildContext context) {
     final isLoading = widget.blocs.any(widget.isLoading);
-    final hasError = widget.blocs.any(widget.hasError);
+
+    final failedBloc = widget.blocs.cast<BlocBase<dynamic>?>().firstWhere(
+      (bloc) => bloc != null && widget.hasError(bloc),
+      orElse: () => null,
+    );
 
     if (isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
 
-    if (hasError) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text('Something went wrong.'),
-            const SizedBox(height: 12),
-            ElevatedButton(
-              onPressed: widget.onRetry,
-              child: const Text('Try Again'),
-            ),
-          ],
-        ),
+    if (failedBloc != null) {
+      return ErrorView(
+        message:
+            widget.errorMessage?.call(failedBloc) ??
+            'Something went wrong. Please try again.',
+        onRetry: widget.onRetry,
       );
     }
 

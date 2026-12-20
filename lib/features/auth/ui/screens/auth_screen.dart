@@ -70,8 +70,8 @@ class _AuthScreenState extends State<AuthScreen> {
         } else if (state.status == AuthStatus.failure) {
           ToastMessage.toastMsg(
             state.message ?? 'Something went wrong',
-            colors.primary,
-            colors.onPrimary,
+            colors.error,
+            colors.onError,
           );
         }
       },
@@ -109,7 +109,8 @@ class _AuthScreenState extends State<AuthScreen> {
                         registerEmailController: _registerEmailController,
                         phoneController: _registerPhoneController,
                         registerPasswordController: _registerPasswordController,
-                        confirmPasswordController: _registerConfirmPasswordController,
+                        confirmPasswordController:
+                            _registerConfirmPasswordController,
 
                         // Login
                         loginEmailController: _loginEmailController,

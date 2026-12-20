@@ -1,4 +1,4 @@
-import 'package:e_commerce_app/core/theme_cubit/theme_cubit.dart';
+import 'package:e_commerce_app/core/theme/cubit/theme_cubit.dart';
 import 'package:e_commerce_app/features/auth/data/data_sources/auth_remote_data_source.dart';
 import 'package:e_commerce_app/features/auth/data/repository/auth_repository_impl.dart';
 import 'package:e_commerce_app/features/auth/domain/repositories/auth_repository.dart';
