@@ -1,21 +1,35 @@
 import 'package:flutter/material.dart';
-import 'app_styles.dart';
 
 class DialogUtils {
-  static void showLoading({required BuildContext context, required String message}) {
+  static void showLoading({
+    required BuildContext context,
+    required String message,
+  }) {
+    final colors = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
     showDialog(
-      barrierDismissible: false,
       context: context,
-      builder: (context) {
+      barrierDismissible: false,
+      builder: (dialogContext) {
         return AlertDialog(
+          backgroundColor: colors.surface,
           content: Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              const CircularProgressIndicator(),
-              Padding(
-                padding: const EdgeInsets.all(8.0),
+              SizedBox(
+                width: 24,
+                height: 24,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.5,
+                  color: colors.primary,
+                ),
+              ),
+              const SizedBox(width: 16),
+              Flexible(
                 child: Text(
                   message,
-                  style: AppStyles.medium18Header,
+                  style: textTheme.bodyLarge?.copyWith(color: colors.onSurface),
                 ),
               ),
             ],
@@ -37,49 +51,53 @@ class DialogUtils {
     VoidCallback? posAction,
     String? negActionName,
     VoidCallback? negAction,
+    bool isDestructive = false,
   }) {
-    List<Widget> actions = [];
-
-    if (posActionName != null) {
-      actions.add(
-        TextButton(
-          onPressed: () {
-            Navigator.pop(context);
-            posAction?.call();
-          },
-          child: Text(
-            posActionName,
-            style: AppStyles.medium18Header,
-          ),
-        ),
-      );
-    }
-
-    if (negActionName != null) {
-      actions.add(
-        TextButton(
-          onPressed: () {
-            Navigator.pop(context);
-            negAction?.call();
-          },
-          child: Text(
-            negActionName,
-            style: AppStyles.medium18Header,
-          ),
-        ),
-      );
-    }
+    final colors = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
 
     showDialog(
       context: context,
-      builder: (context) {
+      builder: (dialogContext) {
         return AlertDialog(
+          backgroundColor: colors.surface,
+          title: title != null
+              ? Text(
+                  title,
+                  style: textTheme.titleMedium?.copyWith(
+                    color: colors.onSurface,
+                  ),
+                )
+              : null,
           content: Text(
             message,
-            style: AppStyles.medium18Header,
+            style: textTheme.bodyMedium?.copyWith(
+              color: colors.onSurfaceVariant,
+            ),
           ),
-          title: title != null ? Text(title, style: AppStyles.medium18Header) : null,
-          actions: actions,
+          actions: [
+            if (negActionName != null)
+              TextButton(
+                onPressed: () {
+                  Navigator.pop(dialogContext);
+                  negAction?.call();
+                },
+                child: Text(negActionName),
+              ),
+            if (posActionName != null)
+              TextButton(
+                onPressed: () {
+                  Navigator.pop(dialogContext);
+                  posAction?.call();
+                },
+                style: TextButton.styleFrom(
+                  foregroundColor: isDestructive
+                      ? colors.error
+                      : colors.primary,
+                ),
+                child: Text(posActionName),
+              ),
+          ],
         );
       },
     );
